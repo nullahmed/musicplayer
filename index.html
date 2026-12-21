@@ -33,6 +33,86 @@
     }
     html[lang="en"] body { font-family: "Inter", "Cairo", system-ui, sans-serif; }
 
+    /* SPLASH SCREEN */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      transition: opacity 0.38s var(--ease-press), visibility 0.38s var(--ease-press);
+    }
+    .splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.14);
+      animation: playPulse 2s ease-in-out infinite;
+    }
+    .splash-logo svg {
+      width: 40px;
+      height: 40px;
+      fill: var(--text);
+    }
+    .splash-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .splash-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .splash-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: splashBlink 0.9s ease-in-out infinite;
+    }
+    .splash-bar {
+      width: 190px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .splash-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transform-origin: inline-start;
+      animation: splashLoad 25s linear forwards;
+    }
+    @keyframes splashLoad {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+    @keyframes splashBlink {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
     .wrap { max-width: 680px; margin: 0 auto; }
     .hidden { display: none !important; }
 
@@ -266,6 +346,23 @@
   </style>
 </head>
 <body>
+  <!-- SPLASH SCREEN -->
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="splash-logo">
+      <svg viewBox="0 0 24 24">
+        <path d="M12,2A9,9,0,0,0,3,11v4.5A2.5,2.5,0,0,0,5.5,18H7a1,1,0,0,0,1-1V12a1,1,0,0,0-1-1H5V11a7,7,0,0,1,14,0v1H17a1,1,0,0,0-1,1v5a1,1,0,0,0,1,1h1.5A2.5,2.5,0,0,0,21,15.5V11A9,9,0,0,0,12,2Z"/>
+      </svg>
+    </div>
+    <div class="splash-title" data-i="appName">مشغل الموسيقى</div>
+    <div class="splash-status">
+      <span class="splash-dot"></span>
+      <span data-i="loading">جاري التحميل...</span>
+    </div>
+    <div class="splash-bar">
+      <div class="splash-bar-fill"></div>
+    </div>
+  </div>
+
   <div class="wrap">
     <div class="top">
       <div class="brand">
@@ -458,7 +555,8 @@
   </div>
 
   <script>
-    // طبقة ربط مستقبلية لـ Firebase — كل دالة ترجع { ok: boolean, error?: string }
+    const SPLASH_AUDIO_SRC = "./splash.mp3";
+
     const cloudAdapter = {
       enabled: false,
       async syncTrack(_uid, _track) { return { ok: true }; },
@@ -469,7 +567,7 @@
 
     const dict = {
       ar: {
-        appName: "مشغل الموسيقى", toggle: "EN", ready: "جاهز",
+        appName: "مشغل الموسيقى", loading: "جاري التحميل...", toggle: "EN", ready: "جاهز",
         navHome: "الصفحة الرئيسية", navSecurity: "الأمان والخصوصية",
         navSupport: "دعم المطور", logout: "تسجيل الخروج",
         changePassTab: "تغيير كلمة المرور", deleteAccTab: "حذف الحساب",
@@ -508,7 +606,7 @@
         credit: "صُنع هذا الموقع بحُب وتقدير بواسطة - احمد | Kul -"
       },
       en: {
-        appName: "Music Player", toggle: "AR", ready: "Ready",
+        appName: "Music Player", loading: "Loading...", toggle: "AR", ready: "Ready",
         navHome: "Home", navSecurity: "Security & Privacy",
         navSupport: "Support Developer", logout: "Sign Out",
         changePassTab: "Change Password", deleteAccTab: "Delete Account",
@@ -571,6 +669,43 @@
     const audio = $("audio");
     const seek = $("seek");
     const dropdown = $("dropdown");
+
+    function initSplash() {
+      const splash = $("splash");
+      if (!splash) return;
+
+      let splashAudio = null;
+      let done = false;
+
+      const tryPlaySplash = () => {
+        if (!splashAudio || done) return;
+        splashAudio.play().catch(() => {});
+      };
+
+      if (SPLASH_AUDIO_SRC) {
+        splashAudio = new Audio(SPLASH_AUDIO_SRC);
+        splashAudio.preload = "auto";
+        splashAudio.volume = 0.85;
+        tryPlaySplash();
+        splash.addEventListener("pointerdown", tryPlaySplash, { once: true });
+      }
+
+      const cleanupSplash = () => {
+        if (done) return;
+        done = true;
+        splash.removeEventListener("pointerdown", tryPlaySplash);
+        if (splashAudio) {
+          splashAudio.pause();
+          splashAudio.removeAttribute("src");
+          splashAudio.load();
+          splashAudio = null;
+        }
+        splash.classList.add("hide");
+        setTimeout(() => splash.remove(), 420);
+      };
+
+      setTimeout(cleanupSplash, 25000);
+    }
 
     function loadUsers() {
       try { return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); } catch (_) { return []; }
@@ -1156,6 +1291,7 @@
 
     attachRipples(document);
     applyLang();
+    initSplash();
 
     try {
       const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
