@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مشغل الموسيقى</title>
+  <title>استمع</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #05060d;
-      --card: #0d1020;
-      --card-2: #141930;
-      --line: rgba(129, 140, 248, 0.18);
-      --text: #f3f5ff;
-      --muted: #939bc2;
-      --accent: #6366f1;
-      --accent-2: #818cf8;
+      --bg: #0b0d12;
+      --surface: rgba(30, 35, 48, 0.72);
+      --surface-2: rgba(255, 255, 255, 0.05);
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #475569;
+      --accent-2: #cbd5e1;
       --danger: #f43f5e;
       --ease-press: cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -27,497 +27,365 @@
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(circle at 18% 0%, rgba(99, 102, 241, 0.18), transparent 44%),
-        radial-gradient(circle at 85% 100%, rgba(129, 140, 248, 0.10), transparent 46%),
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(100, 116, 139, 0.22), transparent 65%),
+        radial-gradient(circle at 85% 90%, rgba(71, 85, 105, 0.14), transparent 50%),
         var(--bg);
       color: var(--text);
       font-family: "Cairo", "Inter", system-ui, sans-serif;
-      padding: calc(16px + env(safe-area-inset-top)) 14px 44px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 52px;
     }
     html[lang="en"] body { font-family: "Inter", "Cairo", system-ui, sans-serif; }
 
-    /* SPLASH SCREEN */
+    /* SPLASH SCREEN - MODEL 1 (BAR) + MODEL 11 (PULSING DOT TIMER) */
     .splash {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      padding: 24px;
+      position: fixed; inset: 0; z-index: 999; background: #0d1017;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 24px; overflow: hidden;
       transition: opacity 0.38s var(--ease-press), visibility 0.38s var(--ease-press);
     }
-    .splash.hide {
-      opacity: 0;
-      visibility: hidden;
+    .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-scan {
+      position: absolute; inset-inline: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.65), transparent);
+      animation: scanY 2.6s ease-in-out infinite;
       pointer-events: none;
     }
     .splash-logo {
-      width: 74px;
-      height: 74px;
-      border-radius: 22px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 12px 32px rgba(99, 102, 241, 0.24);
+      width: 72px; height: 72px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(203, 213, 225, 0.28);
+      display: grid; place-items: center; position: relative; z-index: 1;
+      box-shadow: 0 0 0 6px rgba(148, 163, 184, 0.08);
       animation: playPulse 2s ease-in-out infinite;
     }
-    .splash-logo svg { width: 40px; height: 40px; fill: var(--accent-2); }
-    .splash-title { font-size: 21px; font-weight: 800; letter-spacing: -0.2px; }
-    .splash-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .splash-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-2);
-      opacity: 0.9;
-      animation: splashBlink 1s ease-in-out infinite;
-    }
-    .splash-bar {
-      width: 210px;
-      height: 5px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      overflow: hidden;
-      margin-top: 2px;
-    }
-    .splash-bar-fill {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transform-origin: inline-start;
-      animation: splashLoad 5s linear forwards;
-    }
+    .splash-logo svg { width: 32px; height: 32px; fill: none; stroke: #e2e8f0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .splash-title { font-size: 20px; font-weight: 800; color: #f1f5f9; position: relative; z-index: 1; }
+    .splash-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; position: relative; z-index: 1; }
+    .splash-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); animation: splashBlink 1s ease-in-out infinite; }
+    .splash-bar { width: 210px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; position: relative; z-index: 1; }
+    .splash-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #64748b, #f8fafc); transform-origin: inline-start; animation: splashLoad 3s linear forwards; }
     .splash-timer {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.6px;
-      direction: ltr;
-      font-variant-numeric: tabular-nums;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--line);
+      position: relative; z-index: 1;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: #181c27; border: 1px solid var(--line);
+      font-size: 12px; font-weight: 800; color: #f1f5f9;
+      direction: ltr; font-variant-numeric: tabular-nums;
+    }
+    .splash-timer::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: #e2e8f0; animation: splashBlink 1s ease-in-out infinite;
     }
 
-    /* MAINTENANCE SCREEN */
-    .maintenance-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 900;
-      background:
-        radial-gradient(circle at 50% 25%, rgba(99, 102, 241, 0.2), transparent 55%),
-        var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .maint-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 26px;
-      padding: 34px 24px 26px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      animation: cardRise 0.45s var(--ease-press) both;
-      position: relative;
-    }
-    .maint-lang {
-      position: absolute;
-      top: 16px;
-      inset-inline-end: 16px;
-    }
-    .maint-icon {
-      width: 78px;
-      height: 78px;
-      border-radius: 24px;
-      margin: 8px auto 18px;
-      background: rgba(99, 102, 241, 0.12);
-      border: 1px solid rgba(129, 140, 248, 0.35);
-      display: grid;
-      place-items: center;
-      animation: playPulse 2.4s ease-in-out infinite;
-    }
-    .maint-icon svg {
-      width: 38px;
-      height: 38px;
-      fill: var(--accent-2);
-      animation: slowSpin 9s linear infinite;
-    }
-    .maint-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.14);
-      border: 1px solid rgba(129, 140, 248, 0.32);
-      color: var(--accent-2);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-    .maint-badge i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-2);
-      animation: splashBlink 1.2s ease-in-out infinite;
-    }
-    .maint-title {
-      margin: 0 0 10px;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
-    }
-    .maint-desc {
-      margin: 0 0 22px;
-      font-size: 14px;
-      line-height: 1.75;
-      color: var(--muted);
-    }
-    .maint-progress {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      overflow: hidden;
-      margin-bottom: 14px;
-      position: relative;
-    }
-    .maint-progress-bar {
-      position: absolute;
-      inset: 0;
-      width: 45%;
-      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
-      animation: maintSlide 2.1s ease-in-out infinite;
-    }
-    .maint-note {
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 18px;
-    }
-    .maint-credit {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes maintSlide {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(260%); }
-    }
     @keyframes splashLoad { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
-    @keyframes splashBlink {
-      0%, 100% { opacity: 0.25; transform: scale(0.85); }
-      50% { opacity: 1; transform: scale(1.15); }
-    }
+    @keyframes splashBlink { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes playPulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(148, 163, 184, 0.08); } 50% { box-shadow: 0 0 0 12px rgba(148, 163, 184, 0.02); } }
+    @keyframes menuPop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes eqBounce { 0%, 100% { height: 5px; } 50% { height: 18px; } }
+    @keyframes scanY { 0% { top: 0; opacity: 0; } 50% { opacity: 0.9; } 100% { top: 100%; opacity: 0; } }
 
-    .wrap { max-width: 680px; margin: 0 auto; }
+    /* CONTROL ANIMATIONS */
+    @keyframes repSpin { 0% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(0.92); } 100% { transform: rotate(360deg) scale(1); } }
+    @keyframes nudgePrev { 0% { transform: translateX(0); } 45% { transform: translateX(4px) scale(0.9); } 100% { transform: translateX(0); } }
+    @keyframes nudgeNext { 0% { transform: translateX(0); } 45% { transform: translateX(-4px) scale(0.9); } 100% { transform: translateX(0); } }
+    @keyframes shufPop { 0% { transform: scale(1); } 45% { transform: scale(1.16) rotate(-6deg); } 100% { transform: scale(1); } }
+    @keyframes bigRing { 0% { box-shadow: 0 0 0 0 rgba(203, 213, 225, 0.35), 0 0 18px rgba(148, 163, 184, 0.22); } 70% { box-shadow: 0 0 0 10px rgba(203, 213, 225, 0), 0 0 22px rgba(148, 163, 184, 0.28); } 100% { box-shadow: 0 0 0 0 rgba(203, 213, 225, 0), 0 0 18px rgba(148, 163, 184, 0.22); } }
+
+    .wrap { max-width: 640px; margin: 0 auto; }
     .hidden { display: none !important; }
 
-    @keyframes playPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.32); }
-      50% { box-shadow: 0 0 0 11px rgba(99, 102, 241, 0); }
-    }
-    @keyframes cardRise {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes menuPop {
-      from { opacity: 0; transform: translateY(-6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes trackIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes eqBounce {
-      0%, 100% { height: 5px; }
-      50% { height: 18px; }
-    }
-
+    /* TOP BAR */
     .top {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 16px; position: relative; z-index: 250;
+      margin-bottom: 22px; position: relative; z-index: 250;
+      padding: 6px 2px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: #f1f5f9; }
     .logo {
-      width: 36px; height: 36px; border-radius: 10px;
-      display: grid; place-items: center;
-      background: #090c1a; border: 1px solid rgba(129, 140, 248, 0.38);
-      box-shadow: 0 0 18px rgba(99, 102, 241, 0.22);
+      width: 38px; height: 38px; border-radius: 999px; display: grid; place-items: center;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
     }
-    .logo svg { width: 22px; height: 22px; fill: var(--accent-2); }
-
-    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .logo svg { width: 19px; height: 19px; fill: none; stroke: #e2e8f0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .top-actions { display: flex; align-items: center; gap: 8px; position: relative; }
     .pill {
-      background: var(--card); color: var(--text); border: 1px solid var(--line);
-      border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer;
-      transition: transform 0.18s var(--ease-press), border-color 0.2s ease;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
     }
     .pill:active { transform: scale(0.95); }
-    .menu-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--card); color: var(--text); border: 1px solid var(--line);
-      font-size: 18px; font-weight: 800; display: grid; place-items: center; cursor: pointer;
-      transition: transform 0.18s var(--ease-press), border-color 0.2s ease, background 0.2s ease;
+    .pill.open { border-color: var(--accent-2); background: rgba(148, 163, 184, 0.18); }
+    .lang-menu {
+      position: absolute; top: 46px; inset-inline-start: 0; width: 164px;
+      background: #141822; border: 1px solid rgba(203, 213, 225, 0.28);
+      border-radius: 16px; padding: 5px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      z-index: 420; will-change: transform, opacity;
+      animation: menuPop 0.12s ease-out both;
     }
-    .menu-btn:active { transform: scale(0.93); }
-    .menu-btn.open { border-color: var(--accent-2); background: var(--card-2); }
+    .lang-menu button {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border: 0; border-radius: 11px; background: transparent;
+      color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .lang-menu button:hover { background: rgba(148, 163, 184, 0.14); }
+    .lang-menu button.active { color: #f8fafc; background: rgba(148, 163, 184, 0.22); }
 
+    .menu-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+      font-size: 18px; font-weight: 800; display: grid; place-items: center; cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+    }
+    .menu-btn:active { transform: scale(0.95); }
+    .menu-btn.open { border-color: var(--accent-2); background: rgba(148, 163, 184, 0.18); }
     .dropdown {
-      position: absolute; top: 48px; inset-inline-end: 0; width: 235px;
-      background: #11162c; border: 1px solid rgba(129, 140, 248, 0.34);
-      border-radius: 16px; padding: 6px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.78);
-      z-index: 400;
-      animation: menuPop 0.2s var(--ease-press) both;
+      position: absolute; top: 50px; inset-inline-end: 0; width: 230px;
+      background: #141822; border: 1px solid rgba(203, 213, 225, 0.28);
+      border-radius: 18px; padding: 6px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      z-index: 400; will-change: transform, opacity;
+      animation: menuPop 0.12s ease-out both;
     }
     .dropdown button {
       width: 100%; display: flex; align-items: center; gap: 8px; padding: 11px 12px;
-      border: 0; border-radius: 10px; background: transparent; color: var(--text);
+      border: 0; border-radius: 12px; background: transparent; color: var(--text);
       font-family: inherit; font-size: 14px; font-weight: 600; text-align: start; cursor: pointer;
-      transition: background 0.18s ease;
     }
-    .dropdown button:hover { background: rgba(99, 102, 241, 0.16); }
+    .dropdown button:hover { background: rgba(148, 163, 184, 0.14); }
     .dropdown .sep { height: 1px; background: var(--line); margin: 4px 6px; }
     .dropdown .danger-item { color: #fda4af; }
 
-    .card {
-      background: var(--card); border: 1px solid var(--line);
-      border-radius: 20px; padding: 18px; margin-bottom: 12px;
-      animation: cardRise 0.4s var(--ease-press) both;
-      transition: border-color 0.25s ease;
-    }
-    .card:hover { border-color: rgba(129, 140, 248, 0.32); }
-
-    .auth { max-width: 420px; margin: 28px auto 0; }
-    .auth h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
-    .auth p { margin: 0 0 16px; color: var(--muted); font-size: 13px; text-align: center; }
-
-    .seg {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-      background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 14px; border: 1px solid var(--line);
-    }
-    .seg button {
-      border: 0; background: transparent; color: var(--muted); padding: 9px;
-      border-radius: 9px; font-weight: 700; font-family: inherit; cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    .seg button.active { background: var(--card-2); color: var(--accent-2); }
+    /* AUTH */
+    .auth { max-width: 420px; margin: 28px auto 0; padding: 24px 6px; }
+    .auth h1 { margin: 0 0 6px; font-size: 22px; text-align: center; color: #f1f5f9; }
+    .auth p { margin: 0 0 18px; color: var(--muted); font-size: 13px; text-align: center; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 999px; margin-bottom: 16px; border: 1px solid var(--line); }
+    .seg button { border: 0; background: transparent; color: var(--muted); padding: 9px; border-radius: 999px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .seg button.active { background: rgba(148, 163, 184, 0.22); color: #f8fafc; }
 
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     input {
-      width: 100%; background: var(--card-2); color: var(--text);
-      border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px;
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px;
       font-size: 14px; font-family: inherit; outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18); }
-    .field { margin-bottom: 11px; }
+    input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.16); }
+    .field { margin-bottom: 12px; }
 
     .btn {
-      border: 0; border-radius: 12px; padding: 10px 15px;
-      font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;
+      border: 0; border-radius: 999px; padding: 7px 13px;
+      font-size: 11.5px; font-weight: 700; font-family: inherit; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.16s var(--ease-press), filter 0.2s ease;
     }
     .btn:active { transform: scale(0.95); }
-    .btn-main { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #ffffff; }
-    .btn-accent { background: var(--accent); color: #ffffff; }
-    .btn-soft { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
-    .btn-del { background: rgba(244, 63, 94, 0.08); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.25); }
+    .btn-main { width: 100%; padding: 12px 16px; font-size: 14px; background: linear-gradient(135deg, #334155, #64748b); color: #f8fafc; }
+    .btn-accent { background: #475569; color: #f8fafc; }
+    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); }
+    .btn-del { background: rgba(244, 63, 94, 0.12); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.25); }
     .btn-danger-solid { background: var(--danger); color: #fff; }
     .muted { color: var(--muted); font-size: 12px; }
 
-    .np { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
-    .art {
-      width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0;
-      background: var(--card-2); border: 1px solid var(--line); display: grid; place-items: center;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    /* FLUID NOW PLAYING */
+    .hero-player {
+      padding: 6px 2px 24px;
+      border-bottom: 1px solid var(--line);
     }
-    .art svg { width: 26px; height: 26px; fill: var(--accent-2); }
-    .art.playing {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 22px rgba(99, 102, 241, 0.34);
-      animation: playPulse 2s ease-in-out infinite;
+    .np { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .art {
+      width: 68px; height: 68px; border-radius: 20px; flex-shrink: 0; overflow: hidden; position: relative;
+      background: radial-gradient(circle at 35% 30%, rgba(148, 163, 184, 0.22), rgba(15, 18, 26, 0.95));
+      border: 1px solid rgba(203, 213, 225, 0.28); display: grid; place-items: center;
+    }
+    .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .art svg { width: 25px; height: 25px; fill: none; stroke: #e2e8f0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .art.playing { border-color: var(--accent-2); box-shadow: 0 0 24px rgba(148, 163, 184, 0.28); animation: playPulse 2s ease-in-out infinite; }
+    .art-eq-overlay {
+      position: absolute; inset: 0; background: rgba(11, 13, 18, 0.48);
+      display: grid; place-items: center;
     }
     .eq-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; }
-    .eq-bars i {
-      display: block; width: 4px; height: 6px; border-radius: 999px;
-      background: var(--accent-2); animation: eqBounce 0.85s ease-in-out infinite;
-    }
+    .eq-bars i { display: block; width: 3.5px; height: 6px; border-radius: 999px; background: #f8fafc; animation: eqBounce 0.85s ease-in-out infinite; }
     .eq-bars i:nth-child(2) { animation-delay: 0.18s; }
     .eq-bars i:nth-child(3) { animation-delay: 0.36s; }
-    .np-title { font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .np-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .np-title { font-weight: 800; font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; color: #f1f5f9; }
+    .np-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
-    .seek { width: 100%; accent-color: var(--accent); cursor: pointer; height: 5px; }
-    .time { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); direction: ltr; margin-top: 5px; }
+    .seek { width: 100%; accent-color: #cbd5e1; cursor: pointer; height: 5px; }
+    .time { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); direction: ltr; margin-top: 6px; }
 
-    .ctrls { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 14px; }
+    /* COMPACT ANIMATED GREY CIRCULAR CONTROLS + GLASS SPACERS */
+    .ctrls { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 18px; }
+    .ctrl-gap {
+      width: 10px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
     .cbtn {
-      width: 44px; height: 44px; border-radius: 50%;
-      border: 1px solid var(--line); background: var(--card-2); color: var(--text);
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #23262e;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #f1f5f9;
       display: grid; place-items: center; cursor: pointer; position: relative;
-      transition: transform 0.16s var(--ease-press), border-color 0.2s ease, color 0.2s ease;
+      transition: transform 0.2s var(--ease-press), border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
     }
-    .cbtn:active { transform: scale(0.9); }
-    .cbtn svg { width: 18px; height: 18px; fill: currentColor; }
+    .cbtn:hover { border-color: rgba(226, 232, 240, 0.5); background: #2b303b; }
+    .cbtn:active { transform: scale(0.86); }
+    .cbtn svg { width: 15px; height: 15px; fill: currentColor; transition: transform 0.25s var(--ease-press); }
     .cbtn.big {
-      width: 54px; height: 54px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff; border: 0;
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.38);
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, #475569, #64748b);
+      color: #ffffff; border: 1px solid rgba(226, 232, 240, 0.38);
+      box-shadow: 0 0 18px rgba(148, 163, 184, 0.22);
     }
-    .cbtn.on { border-color: var(--accent-2); color: var(--accent-2); background: rgba(99, 102, 241, 0.16); }
-    .badge { position: absolute; bottom: 4px; right: 8px; font-size: 9px; font-weight: 900; }
+    .cbtn.big.playing { animation: bigRing 2s ease-out infinite; }
+    .cbtn.big svg { width: 19px; height: 19px; }
+    .cbtn.on { border-color: #e2e8f0; color: #ffffff; background: #3b4252; }
+    .cbtn.anim-rep svg { animation: repSpin 0.45s var(--ease-press); }
+    .cbtn.anim-prev svg { animation: nudgePrev 0.32s var(--ease-press); }
+    .cbtn.anim-next svg { animation: nudgeNext 0.32s var(--ease-press); }
+    .cbtn.anim-shuf svg { animation: shufPop 0.36s var(--ease-press); }
+    .badge { position: absolute; bottom: 4px; right: 6px; font-size: 7.5px; font-weight: 900; line-height: 1; }
 
-    .pick-box-lone {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      background: var(--card-2); border: 1px dashed rgba(129, 140, 248, 0.38);
-      border-radius: 14px; padding: 24px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
-      transition: transform 0.2s var(--ease-press), border-color 0.2s ease, background 0.2s ease;
+    /* PICKER CAPSULE */
+    .pick-row { display: flex; justify-content: center; margin-top: 18px; }
+    .pick-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(203, 213, 225, 0.28);
+      color: #f1f5f9; font-size: 13px; font-weight: 800; cursor: pointer;
+      transition: transform 0.18s var(--ease-press);
     }
-    .pick-box-lone:hover { border-color: var(--accent-2); background: rgba(99, 102, 241, 0.1); }
-    .pick-box-lone:active { transform: scale(0.98); }
-    .pick-box-lone svg { width: 28px; height: 28px; fill: var(--accent-2); }
+    .pick-pill:active { transform: scale(0.95); }
+    .pick-pill svg { width: 17px; height: 17px; fill: none; stroke: #e2e8f0; stroke-width: 2; stroke-linecap: round; }
 
-    .msg {
-      margin-top: 10px; padding: 9px 12px; border-radius: 11px;
-      background: var(--card-2); font-size: 12px; color: var(--muted); word-break: break-word;
-    }
+    .msg { margin-top: 12px; padding: 9px 14px; border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--muted); text-align: center; word-break: break-word; }
     .msg:empty { display: none; }
-    .msg.err { color: #fecdd3; background: rgba(244,63,94,0.12); }
-    .msg.ok { color: #c7d2fe; background: rgba(99,102,241,0.18); }
+    .msg.err { color: #fecdd3; background: rgba(244, 63, 94, 0.14); }
+    .msg.ok { color: #e2e8f0; background: rgba(148, 163, 184, 0.18); }
 
+    /* PLAYLIST HEADER + SEARCH */
+    .list-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 2px 10px; font-weight: 800; font-size: 15px; color: #f1f5f9; }
+    .search-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+      display: grid; place-items: center; cursor: pointer;
+      transition: transform 0.18s var(--ease-press), border-color 0.2s ease, background 0.2s ease;
+    }
+    .search-btn:active { transform: scale(0.9); }
+    .search-btn.active { border-color: var(--accent-2); background: rgba(148, 163, 184, 0.2); }
+    .search-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .search-bar {
+      position: relative; margin-bottom: 12px;
+      animation: menuPop 0.2s var(--ease-press) both;
+    }
+    .search-bar input { padding-inline-end: 38px; }
+    .search-clear {
+      position: absolute; top: 50%; inset-inline-end: 10px; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: 50%; border: 0;
+      background: rgba(148, 163, 184, 0.18); color: var(--text);
+      font-size: 12px; font-weight: 700; cursor: pointer; display: grid; place-items: center;
+    }
+
+    #list { display: flex; flex-direction: column; gap: 7px; }
     .track {
-      background: var(--card-2); border: 1px solid transparent;
-      border-radius: 14px; padding: 12px; margin-top: 8px;
-      animation: trackIn 0.28s var(--ease-press) both;
-      transition: border-color 0.22s ease, transform 0.2s var(--ease-press);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .track:hover { transform: translateY(-1px); }
-    .track.active { border-color: var(--accent-2); background: rgba(99, 102, 241, 0.12); }
-    .t-info { min-width: 0; flex: 1; margin-bottom: 10px; }
-    .t-title { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
-    .t-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .t-actions { display: flex; gap: 6px; justify-content: flex-end; }
-    .t-actions button { font-size: 11px; padding: 6px 10px; border-radius: 8px; }
+    .track.active {
+      border-color: var(--accent-2);
+      background: rgba(148, 163, 184, 0.14);
+      box-shadow: 0 0 18px rgba(148, 163, 184, 0.16);
+    }
+    .track.active .t-title { color: #f8fafc; }
+    .t-row { display: flex; align-items: center; gap: 10px; }
+    .t-cover {
+      width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0; overflow: hidden;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+      display: grid; place-items: center;
+    }
+    .t-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .t-cover svg { width: 18px; height: 18px; fill: none; stroke: #cbd5e1; stroke-width: 1.8; }
+    .t-title { font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+    .t-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .t-dur { direction: ltr; font-variant-numeric: tabular-nums; color: #cbd5e1; font-weight: 700; }
+    .t-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 
-    .sec-tab {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
-      padding: 14px; color: var(--text); font-family: inherit; font-size: 14px; font-weight: 700;
-      cursor: pointer; margin-bottom: 10px;
+    /* COVER PICKER INSIDE MODALS (CLEAN & UNCLUTTERED) */
+    .modal-section-label {
+      display: block; font-size: 12px; font-weight: 700; color: var(--muted);
+      margin-bottom: 6px;
     }
+    .cover-box {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      background: var(--surface-2); border: 1px dashed var(--line);
+      border-radius: 18px; padding: 14px; margin-bottom: 16px;
+    }
+    .cover-thumb {
+      width: 88px; height: 88px; border-radius: 18px; flex-shrink: 0; overflow: hidden;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line);
+      display: grid; place-items: center;
+    }
+    .cover-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-thumb svg { width: 28px; height: 28px; fill: none; stroke: #94a3b8; stroke-width: 1.8; }
+    .cover-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+    .modal-foot { display: flex; gap: 8px; justify-content: flex-end; }
+
+    /* SECURITY */
+    .sec-wrap { max-width: 460px; margin: 12px auto 0; }
+    .sec-tab { width: 100%; display: flex; justify-content: space-between; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; color: var(--text); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px; }
     .sec-tab.danger { border-color: rgba(244, 63, 94, 0.35); color: #fda4af; }
-    .sec-panel {
-      background: var(--card-2); border: 1px solid var(--line);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
-    }
+    .sec-panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
 
-    .mc-card {
-      background: linear-gradient(135deg, #161b3a 0%, #0a0d1d 65%, #221a46 100%);
-      border: 1px solid rgba(129, 140, 248, 0.35); border-radius: 16px;
-      padding: 16px; margin-bottom: 12px;
-    }
+    .mc-card { background: linear-gradient(135deg, #1e2433 0%, #0e1118 65%, #2b3245 100%); border: 1px solid rgba(203, 213, 225, 0.28); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
     .mc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
     .mc-circles span { width: 22px; height: 22px; border-radius: 50%; display: inline-block; }
     .mc-circles .r { background: #eb001b; }
     .mc-circles .y { background: #f79e1b; margin-inline-start: -9px; }
     .mc-num { font-size: 18px; font-weight: 800; letter-spacing: 2px; direction: ltr; text-align: center; margin: 6px 0 12px; }
     .mc-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
-    .footer-credit {
-      margin-top: 18px; text-align: center; font-size: 12px; font-weight: 600;
-      color: var(--muted); padding: 10px 8px; letter-spacing: 0.2px;
-    }
+    .footer-credit { margin-top: 24px; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); padding: 10px 8px; }
 
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
-      display: grid; place-items: center; padding: 16px; z-index: 500;
-    }
-    .modal-content {
-      background: #11162c; border: 1px solid rgba(129, 140, 248, 0.32);
-      border-radius: 18px; padding: 18px; width: 100%; max-width: 400px;
-      animation: menuPop 0.2s var(--ease-press) both;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: grid; place-items: center; padding: 16px; z-index: 500; }
+    .modal-content { background: #141822; border: 1px solid rgba(203, 213, 225, 0.28); border-radius: 22px; padding: 18px; width: 100%; max-width: 400px; animation: menuPop 0.2s var(--ease-press) both; }
   </style>
 </head>
 <body>
-  <!-- SPLASH SCREEN -->
   <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="splash-scan" aria-hidden="true"></div>
     <div class="splash-logo">
-      <svg viewBox="0 0 24 24">
-        <path d="M12,2A9,9,0,0,0,3,11v4.5A2.5,2.5,0,0,0,5.5,18H7a1,1,0,0,0,1-1V12a1,1,0,0,0-1-1H5V11a7,7,0,0,1,14,0v1H17a1,1,0,0,0-1,1v5a1,1,0,0,0,1,1h1.5A2.5,2.5,0,0,0,21,15.5V11A9,9,0,0,0,12,2Z"/>
-      </svg>
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     </div>
-    <div class="splash-title" data-i="appName">مشغل الموسيقى</div>
-    <div class="splash-status">
-      <span class="splash-dot"></span>
-      <span id="splash-status-text" data-i="loading">جاري التحميل...</span>
-    </div>
+    <div class="splash-title" data-i="appName">استمع</div>
+    <div class="splash-status"><span class="splash-dot"></span><span id="splash-status-text" data-i="loading">جاري التحميل...</span></div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
-    <div id="splash-timer" class="splash-timer">5s</div>
-  </div>
-
-  <!-- MAINTENANCE SCREEN -->
-  <div id="maintenance-screen" class="maintenance-screen hidden" role="alert" aria-live="polite">
-    <div class="maint-card">
-      <button id="maint-lang-btn" class="pill maint-lang" type="button">EN</button>
-      <div class="maint-icon">
-        <svg viewBox="0 0 24 24">
-          <path d="M19.14,12.94a7.43,7.43,0,0,0,.05-.94,7.43,7.43,0,0,0-.05-.94l2.11-1.65a.5.5,0,0,0,.12-.64l-2-3.46a.5.5,0,0,0-.6-.22l-2.49,1a7.28,7.28,0,0,0-1.63-.94l-.38-2.65A.49.49,0,0,0,13.78,2H9.78a.49.49,0,0,0-.49.42L8.91,5.07a7.28,7.28,0,0,0-1.63.94l-2.49-1a.5.5,0,0,0-.6.22l-2,3.46a.5.5,0,0,0,.12.64L4.42,11.06a7.43,7.43,0,0,0-.05.94,7.43,7.43,0,0,0,.05.94L2.31,14.59a.5.5,0,0,0-.12.64l2,3.46a.5.5,0,0,0,.6.22l2.49-1a7.28,7.28,0,0,0,1.63.94l.38,2.65a.49.49,0,0,0,.49.42h4a.49.49,0,0,0,.49-.42l.38-2.65a7.28,7.28,0,0,0,1.63-.94l2.49,1a.5.5,0,0,0,.6-.22l2-3.46a.5.5,0,0,0-.12-.64ZM11.78,15.5A3.5,3.5,0,1,1,15.28,12,3.5,3.5,0,0,1,11.78,15.5Z"/>
-        </svg>
-      </div>
-      <div class="maint-badge"><i></i><span data-i="maintBadge">قيد الصيانة</span></div>
-      <h1 class="maint-title" data-i="maintTitle">الموقع تحت الصيانة والتطوير</h1>
-      <p class="maint-desc" data-i="maintDesc">نعمل حالياً على تحديث كبير وتطوير شامل لتحسين الأداء وإضافة مميزات جديدة كلياً. قد يستغرق الأمر بعض الوقت، شكراً لصبركم وتفهمكم!</p>
-      <div class="maint-progress"><div class="maint-progress-bar"></div></div>
-      <div class="maint-note" data-i="maintNote">لا تقلق — جميع بياناتك وقوائمك محفوظة بأمان تام.</div>
-      <div class="maint-credit" data-i="credit">© جميع الحقوق محفوظة — احمد | Kul</div>
-    </div>
+    <div id="splash-timer" class="splash-timer">3s</div>
   </div>
 
   <div class="wrap">
     <div class="top">
       <div class="brand">
         <div class="logo">
-          <svg viewBox="0 0 24 24">
-            <path d="M12,2A9,9,0,0,0,3,11v4.5A2.5,2.5,0,0,0,5.5,18H7a1,1,0,0,0,1-1V12a1,1,0,0,0-1-1H5V11a7,7,0,0,1,14,0v1H17a1,1,0,0,0-1,1v5a1,1,0,0,0,1,1h1.5A2.5,2.5,0,0,0,21,15.5V11A9,9,0,0,0,12,2Z"/>
-          </svg>
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </div>
-        <span data-i="appName">مشغل الموسيقى</span>
+        <span data-i="appName">استمع</span>
       </div>
       <div class="top-actions">
-        <button id="lang-btn" class="pill" type="button">EN</button>
+        <button id="lang-btn" class="pill" type="button" aria-expanded="false" aria-haspopup="menu">
+          <span id="lang-label">العربية</span>
+          <span style="font-size:10px; opacity:.75;">▾</span>
+        </button>
+        <div id="lang-menu" class="lang-menu hidden" role="menu">
+          <button type="button" role="menuitem" data-lang="ar">العربية</button>
+          <button type="button" role="menuitem" data-lang="en">ENGLISH</button>
+          <button type="button" role="menuitem" data-lang="ku">کوردی</button>
+        </div>
         <button id="menu-btn" class="menu-btn hidden" type="button" aria-label="القائمة" aria-expanded="false">⋮</button>
       </div>
       <div id="dropdown" class="dropdown hidden" role="menu">
@@ -529,30 +397,24 @@
       </div>
     </div>
 
-    <div id="auth-box" class="card auth">
+    <div id="auth-box" class="auth">
       <h1 data-i="authTitle">تسجيل الدخول</h1>
-      <p data-i="authSub">مربوط بـ Firebase — قائمة الأغاني تتزامن مع حسابك، والملفات الصوتية تُحفظ محلياً</p>
+      <p data-i="authSub">مربوط بـ Firebase — قائمة الأغاني تتزامن مع حسابك، والملفات الصوتية والصور تُحفظ محلياً</p>
       <div class="seg">
         <button id="tab-login" class="active" type="button" data-i="login">دخول</button>
         <button id="tab-signup" type="button" data-i="signup">حساب جديد</button>
       </div>
-      <div class="field">
-        <label for="email" data-i="email">البريد الإلكتروني</label>
-        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" />
-      </div>
-      <div class="field">
-        <label for="pass" data-i="pass">كلمة المرور</label>
-        <input id="pass" type="password" autocomplete="current-password" placeholder="••••••" />
-      </div>
+      <div class="field"><label for="email" data-i="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" /></div>
+      <div class="field"><label for="pass" data-i="pass">كلمة المرور</label><input id="pass" type="password" autocomplete="current-password" placeholder="••••••" /></div>
       <button id="auth-submit" class="btn btn-main" type="button" data-i="login">دخول</button>
       <div id="auth-msg" class="msg" role="status"></div>
     </div>
 
     <div id="app-box" class="hidden">
       <div id="view-home">
-        <div class="card">
+        <section class="hero-player">
           <div class="np">
-            <div id="art-box" class="art"><svg viewBox="0 0 24 24"><path d="M12,3V13.55A4,4,0,1,0,14,17V7h4V3Z"/></svg></div>
+            <div id="art-box" class="art"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
             <div style="min-width:0; flex:1;">
               <div id="np-title" class="np-title" data-i="none">لم يتم اختيار أغنية</div>
               <div id="np-sub" class="np-sub">—</div>
@@ -561,32 +423,42 @@
           <input id="seek" class="seek" type="range" min="0" max="100" value="0" />
           <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
           <div class="ctrls">
-            <button id="btn-shuffle" class="cbtn" type="button" aria-label="تشغيل عشوائي"><svg viewBox="0 0 24 24"><path d="M10.59,9.17,5.41,4,4,5.41l5.17,5.17ZM14.5,4l2.04,2.04L4,18.59,5.41,20,17.96,7.46,20,9.5V4Zm.33,9.75-1.41,1.41,3.13,3.13L14.5,20H20V14.5l-2.04,2.04Z"/></svg></button>
-            <button id="btn-prev" class="cbtn" type="button" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M6,6h2v12H6Zm3.5,6L18,18V6Z"/></svg></button>
-            <button id="btn-play" class="cbtn big" type="button" aria-label="تشغيل أو إيقاف"><svg id="play-svg" viewBox="0 0 24 24"><path d="M8,5v14l11-7Z"/></svg></button>
-            <button id="btn-next" class="cbtn" type="button" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M6,18l8.5-6L6,6Zm10-12h2v12h-2Z"/></svg></button>
-            <button id="btn-repeat" class="cbtn" type="button" aria-label="تكرار"><svg viewBox="0 0 24 24"><path d="M7,7h10v3l4-4-4-4v3H5v6h2V7Zm10,10H7v-3l-4,4,4,4v-3h12v-6h-2v4Z"/></svg><span id="rep-badge" class="badge"></span></button>
+            <button id="btn-shuffle" class="cbtn" type="button" aria-label="تشغيل عشوائي" title="عشوائي"><svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17zm3.91-5.17 2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4zm.33 9.75-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04z"/></svg></button>
+            <span class="ctrl-gap" aria-hidden="true"></span>
+            <button id="btn-prev" class="cbtn" type="button" aria-label="السابق" title="السابق"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg></button>
+            <span class="ctrl-gap" aria-hidden="true"></span>
+            <button id="btn-play" class="cbtn big" type="button" aria-label="تشغيل أو إيقاف" title="تشغيل / إيقاف"><svg id="play-svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <span class="ctrl-gap" aria-hidden="true"></span>
+            <button id="btn-next" class="cbtn" type="button" aria-label="التالي" title="التالي"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zm10-12h2v12h-2z"/></svg></button>
+            <span class="ctrl-gap" aria-hidden="true"></span>
+            <button id="btn-repeat" class="cbtn" type="button" aria-label="تكرار" title="تكرار"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><span id="rep-badge" class="badge"></span></button>
+          </div>
+          <div class="pick-row">
+            <label class="pick-pill">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i="pickFile">اختيار من الملفات</span>
+              <input id="file-input" type="file" accept="audio/*,video/*" multiple hidden />
+            </label>
           </div>
           <audio id="audio" preload="metadata"></audio>
-        </div>
-
-        <div class="card">
-          <label class="pick-box-lone">
-            <svg viewBox="0 0 24 24"><path d="M19,13H13v6H11V13H5V11h6V5h2v6h6Z"/></svg>
-            <span data-i="pickFile">اختيار من الملفات</span>
-            <input id="file-input" type="file" accept="audio/*,video/*" multiple hidden />
-          </label>
           <div id="app-msg" class="msg" role="status"></div>
-        </div>
+        </section>
 
-        <div class="card">
-          <div style="font-weight:800; margin-bottom:6px;" data-i="listTitle">قائمة التشغيل</div>
-          <div id="list"></div>
+        <div class="list-head">
+          <span data-i="listTitle">قائمة التشغيل</span>
+          <button id="search-toggle-btn" class="search-btn" type="button" aria-label="بحث" title="بحث">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
         </div>
+        <div id="search-bar" class="search-bar hidden">
+          <input id="search-input" type="search" placeholder="ابحث باسم الأغنية..." />
+          <button id="search-clear" class="search-clear" type="button" aria-label="مسح البحث">✕</button>
+        </div>
+        <div id="list"></div>
         <div class="footer-credit" data-i="credit">© جميع الحقوق محفوظة — احمد | Kul</div>
       </div>
 
-      <div id="view-security" class="card hidden" style="max-width:460px; margin:16px auto 0;">
+      <div id="view-security" class="sec-wrap hidden">
         <h2 style="margin:0 0 14px; font-size:19px;" data-i="navSecurity">الأمان والخصوصية</h2>
         <button id="sec-tab-pass" class="sec-tab" type="button"><span data-i="changePassTab">تغيير كلمة المرور</span><span>›</span></button>
         <div id="sec-pass-panel" class="sec-panel hidden">
@@ -624,7 +496,7 @@
       <h3 style="margin:0 0 8px; font-size:17px; color:#fda4af;" data-i="deleteAccTab">حذف الحساب</h3>
       <p style="margin:0 0 12px; font-size:14px;" data-i="deleteConfirmMsg">هل تريد بالفعل حذف حسابك نهائياً؟</p>
       <div class="field"><label for="delete-pass-input" data-i="oldPass">ادخل كلمة المرور</label><input id="delete-pass-input" type="password" /></div>
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <div class="modal-foot">
         <button id="delete-no-btn" class="btn btn-soft" type="button" data-i="no">لا</button>
         <button id="delete-yes-btn" class="btn btn-danger-solid" type="button" data-i="yes">نعم</button>
       </div>
@@ -633,10 +505,22 @@
 
   <div id="upload-name-modal" class="modal-overlay hidden">
     <div class="modal-content">
-      <h3 style="margin:0 0 6px; font-size:16px;" data-i="uploadNameTitle">اكتب اسم الأغنية</h3>
-      <div id="upload-file-hint" class="muted" style="margin-bottom:10px;"></div>
+      <h3 style="margin:0 0 4px; font-size:16px;" data-i="uploadNameTitle">إضافة أغنية</h3>
+      <div id="upload-file-hint" class="muted" style="margin-bottom:14px;"></div>
+      <label class="modal-section-label" for="upload-name-input" data-i="songNameLabel">اسم الأغنية</label>
       <input id="upload-name-input" type="text" style="margin-bottom:14px;" />
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <span class="modal-section-label" data-i="songCoverLabel">غلاف الأغنية</span>
+      <div class="cover-box">
+        <div id="upload-cover-preview" class="cover-thumb"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+        <div class="cover-btns">
+          <label class="btn btn-soft" style="cursor:pointer;">
+            <span data-i="pickCover">اختيار صورة</span>
+            <input id="upload-cover-input" type="file" accept="image/*" hidden />
+          </label>
+          <button id="upload-cover-clear" class="btn btn-del" type="button" data-i="removeCover">إزالة الصورة</button>
+        </div>
+      </div>
+      <div class="modal-foot">
         <button id="upload-name-cancel" class="btn btn-soft" type="button" data-i="cancel">إلغاء</button>
         <button id="upload-name-confirm" class="btn btn-accent" type="button" data-i="addTrack">إضافة</button>
       </div>
@@ -645,9 +529,21 @@
 
   <div id="rename-modal" class="modal-overlay hidden">
     <div class="modal-content">
-      <h3 style="margin:0 0 12px; font-size:16px;" data-i="renameTitle">تعديل اسم الأغنية</h3>
+      <h3 style="margin:0 0 14px; font-size:16px;" data-i="renameTitle">تعديل الأغنية</h3>
+      <label class="modal-section-label" for="rename-input" data-i="songNameLabel">اسم الأغنية</label>
       <input id="rename-input" type="text" style="margin-bottom:14px;" />
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <span class="modal-section-label" data-i="songCoverLabel">غلاف الأغنية</span>
+      <div class="cover-box">
+        <div id="rename-cover-preview" class="cover-thumb"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+        <div class="cover-btns">
+          <label class="btn btn-soft" style="cursor:pointer;">
+            <span data-i="changeCover">تغيير الصورة</span>
+            <input id="rename-cover-input" type="file" accept="image/*" hidden />
+          </label>
+          <button id="rename-cover-clear" class="btn btn-del" type="button" data-i="removeCover">إزالة الصورة</button>
+        </div>
+      </div>
+      <div class="modal-foot">
         <button id="rename-cancel" class="btn btn-soft" type="button" data-i="cancel">إلغاء</button>
         <button id="rename-save" class="btn btn-accent" type="button" data-i="save">حفظ</button>
       </div>
@@ -655,9 +551,6 @@
   </div>
 
   <script type="module">
-    // لتفعيل وضع الصيانة اجعلها true، ولإيقافه وإرجاع الموقع للعمل اجعلها false
-    const MAINTENANCE_MODE = true;
-
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import {
@@ -702,9 +595,7 @@
       enabled: true,
       async syncTrack(uid, track) {
         await setDoc(doc(db, "users", uid, "tracks", track.id), {
-          id: track.id,
-          title: track.title,
-          createdAt: track.createdAt || Date.now()
+          id: track.id, title: track.title, duration: track.duration || 0, createdAt: track.createdAt || Date.now()
         });
       },
       async fetchTracks(uid) {
@@ -715,6 +606,9 @@
       async renameTrack(uid, trackId, title) {
         await updateDoc(doc(db, "users", uid, "tracks", trackId), { title });
       },
+      async updateDuration(uid, trackId, duration) {
+        await updateDoc(doc(db, "users", uid, "tracks", trackId), { duration });
+      },
       async deleteTrack(uid, trackId) {
         await deleteDoc(doc(db, "users", uid, "tracks", trackId));
       },
@@ -724,83 +618,161 @@
       }
     };
 
+    const LANG_LABELS = { ar: "العربية", en: "ENGLISH", ku: "کوردی" };
+
     const dict = {
       ar: {
-        appName: "مشغل الموسيقى", loading: "جاري التحميل...", toggle: "EN", ready: "",
-        maintBadge: "قيد الصيانة",
-        maintTitle: "الموقع تحت الصيانة والتطوير",
-        maintDesc: "نعمل حالياً على تحديث كبير وتطوير شامل لتحسين الأداء وإضافة مميزات جديدة كلياً. قد يستغرق الأمر بعض الوقت، شكراً لصبركم وتفهمكم!",
-        maintNote: "لا تقلق — جميع بياناتك وقوائمك محفوظة بأمان تام.",
+        appName: "استمع", loading: "جاري التحميل...", ready: "",
         navHome: "الصفحة الرئيسية", navSecurity: "الأمان والخصوصية", navSupport: "دعم المطور", logout: "تسجيل الخروج",
         changePassTab: "تغيير كلمة المرور", deleteAccTab: "حذف الحساب", oldPass: "ادخل كلمة المرور", newPass: "كلمة المرور الجديدة",
         updatePassBtn: "تحديث كلمة المرور", passReady: "", passUpdated: "تم تحديث كلمة المرور بنجاح.",
         passErrOld: "كلمة المرور غير صحيحة.", passErrLen: "كلمة المرور الجديدة لازم 6 أحرف أو أكثر.",
         deleteConfirmMsg: "هل تريد بالفعل حذف حسابك نهائياً؟", yes: "نعم", no: "لا", deleteNeedPass: "أدخل كلمة المرور الصحيحة لتأكيد حذف الحساب.",
-        authTitle: "تسجيل الدخول", signupTitle: "حساب جديد", authSub: "مربوط بـ Firebase — قائمة الأغاني تتزامن مع حسابك، والملفات الصوتية تُحفظ محلياً",
+        authTitle: "تسجيل الدخول", signupTitle: "حساب جديد", authSub: "مربوط بـ Firebase — قائمة الأغاني تتزامن مع حسابك، والملفات الصوتية والصور تُحفظ محلياً",
         login: "دخول", signup: "حساب جديد", email: "البريد الإلكتروني", pass: "كلمة المرور",
         invalidCreds: "البريد الإلكتروني أو كلمة المرور خاطئة", emailExists: "هذا الحساب مسجل مسبقاً",
         none: "لم يتم اختيار أغنية", pickFile: "اختيار من الملفات", listTitle: "قائمة التشغيل", empty: "القائمة فارغة.",
-        play: "تشغيل", del: "حذف", edit: "تعديل الاسم",
+        searchPlaceholder: "ابحث باسم الأغنية...", noSearchResults: "لا توجد أغنية بهذا الاسم.",
+        play: "تشغيل", del: "حذف", edit: "تعديل",
         localTag: "محلي (جاهز للتشغيل)", cloudOnlyTag: "في حسابك — اختر الملف من جهازك لتشغيله",
         needLocalFile: "ملف هذه الأغنية غير موجود على هذا الجهاز. اضغط اختيار من الملفات لتشغيلها.",
         needCreds: "تأكد من الإيميل وكلمة المرور (6+ أحرف).",
         addedSaved: "تم حفظ الأغنية في حسابك وعلى هذا الجهاز.",
-        uploadNameTitle: "اكتب اسم الأغنية", addTrack: "إضافة",
-        renameTitle: "تعديل اسم الأغنية", cancel: "إلغاء", save: "حفظ", close: "إغلاق",
+        uploadNameTitle: "إضافة أغنية", addTrack: "إضافة",
+        renameTitle: "تعديل الأغنية", songNameLabel: "اسم الأغنية", songCoverLabel: "غلاف الأغنية",
+        cancel: "إلغاء", save: "حفظ", close: "إغلاق",
+        pickCover: "اختيار صورة", changeCover: "تغيير الصورة", removeCover: "إزالة الصورة",
         supportTitle: "دعم المطور", supportSub: "حوّل على بطاقة ماستر كارد لدعم تطوير الموقع",
         cardHolderLabel: "المستفيد: احمد | Kul", copyNumber: "نسخ الرقم", copied: "تم نسخ رقم البطاقة.",
         credit: "© جميع الحقوق محفوظة — احمد | Kul"
       },
       en: {
-        appName: "Music Player", loading: "Loading...", toggle: "AR", ready: "",
-        maintBadge: "Under Maintenance",
-        maintTitle: "Site Under Maintenance & Upgrade",
-        maintDesc: "We are currently working on a major update to boost performance and bring brand-new features. This may take some time — thank you for your patience!",
-        maintNote: "Don't worry — all your data and playlists are safely preserved.",
+        appName: "Listen", loading: "Loading...", ready: "",
         navHome: "Home", navSecurity: "Security & Privacy", navSupport: "Support Developer", logout: "Sign Out",
         changePassTab: "Change Password", deleteAccTab: "Delete Account", oldPass: "Enter Password", newPass: "New Password",
         updatePassBtn: "Update Password", passReady: "", passUpdated: "Password updated successfully.",
         passErrOld: "Password is incorrect.", passErrLen: "New password must be at least 6 characters.",
         deleteConfirmMsg: "Do you really want to permanently delete your account?", yes: "Yes", no: "No", deleteNeedPass: "Enter the correct password to confirm account deletion.",
-        authTitle: "Sign In", signupTitle: "Create Account", authSub: "Connected to Firebase — playlist syncs per account, audio stays local",
+        authTitle: "Sign In", signupTitle: "Create Account", authSub: "Connected to Firebase — playlist syncs per account, audio & covers stay local",
         login: "Sign In", signup: "Sign Up", email: "Email", pass: "Password",
         invalidCreds: "Invalid email or password", emailExists: "This account already exists",
         none: "No track selected", pickFile: "Choose from Files", listTitle: "Playlist", empty: "Playlist is empty.",
-        play: "Play", del: "Delete", edit: "Rename",
+        searchPlaceholder: "Search by song title...", noSearchResults: "No matching songs found.",
+        play: "Play", del: "Delete", edit: "Edit",
         localTag: "Local (ready to play)", cloudOnlyTag: "In your account — pick file on this device to play",
         needLocalFile: "Audio file is not on this device yet. Tap Choose from Files to play it.",
         needCreds: "Enter a valid email and 6+ char password.",
         addedSaved: "Track saved to your account and this device.",
-        uploadNameTitle: "Enter song title", addTrack: "Add",
-        renameTitle: "Edit Song Title", cancel: "Cancel", save: "Save", close: "Close",
+        uploadNameTitle: "Add Track", addTrack: "Add",
+        renameTitle: "Edit Track", songNameLabel: "Song Name", songCoverLabel: "Song Cover",
+        cancel: "Cancel", save: "Save", close: "Close",
+        pickCover: "Pick Cover", changeCover: "Change Cover", removeCover: "Remove Cover",
         supportTitle: "Support Developer", supportSub: "Transfer to this MasterCard to support development",
         cardHolderLabel: "Recipient: Ahmed | Kul", copyNumber: "Copy Number", copied: "Card number copied.",
         credit: "© All rights reserved — Ahmed | Kul"
+      },
+      ku: {
+        appName: "گوێ بگرە", loading: "خەریکە بار دەبێت...", ready: "",
+        navHome: "سەرەکی", navSecurity: "ئاسایش و تایبەتمەندی", navSupport: "پشتیوانی گەشەپێدەر", logout: "چوونەدەرەوە",
+        changePassTab: "گۆڕینی وشەی نهێنی", deleteAccTab: "سڕینەوەی هەژمار", oldPass: "وشەی نهێنی بنووسە", newPass: "وشەی نهێنی نوێ",
+        updatePassBtn: "نوێکردنەوەی وشەی نهێنی", passReady: "", passUpdated: "وشەی نهێنی بە سەرکەوتوویی نوێکرایەوە.",
+        passErrOld: "وشەی نهێنی هەڵەیە.", passErrLen: "وشەی نهێنی نوێ دەبێت 6 پیت یان زیاتر بێت.",
+        deleteConfirmMsg: "بەڕاستی دەتەوێت هەژمارەکەت بۆ هەمیشە بسڕیتەوە؟", yes: "بەڵێ", no: "نەخێر", deleteNeedPass: "وشەی نهێنی دروست بنووسە بۆ دڵنیابوونەوە لە سڕینەوە.",
+        authTitle: "چوونەژوورەوە", signupTitle: "هەژماری نوێ", authSub: "بەستراوەتەوە بە Firebase — لیستی گۆرانییەکان هاوکات دەبێت، دەنگ و وێنەکان لەسەر ئامێرەکەت دەمێننەوە",
+        login: "چوونەژوورەوە", signup: "هەژماری نوێ", email: "ئیمەیڵ", pass: "وشەی نهێنی",
+        invalidCreds: "ئیمەیڵ یان وشەی نهێنی هەڵەیە", emailExists: "ئەم هەژمارە پێشتر تۆمار کراوە",
+        none: "هیچ گۆرانییەک هەڵنەبژێردراوە", pickFile: "هەڵبژاردن لە فایلەکان", listTitle: "لیستی لێدان", empty: "لیستەکە بەتاڵە.",
+        searchPlaceholder: "بگەڕێ بە ناوی گۆرانی...", noSearchResults: "هیچ گۆرانییەک نەدۆزرایەوە.",
+        play: "لێدان", del: "سڕینەوە", edit: "دەستکاری",
+        localTag: "ناوخۆیی (ئامادەیە بۆ لێدان)", cloudOnlyTag: "لە هەژمارەکەتە — فایل لە ئامێرەکەت هەڵبژێرە بۆ لێدان",
+        needLocalFile: "فایلی ئەم گۆرانییە لەم ئامێرەدا نییە. هەڵبژاردن لە فایلەکان دابگرە.",
+        needCreds: "دڵنیابە لە ئیمەیڵ و وشەی نهێنی (6+ پیت).",
+        addedSaved: "گۆرانییەکە لە هەژمار و ئامێرەکەتدا پاشەکەوت کرا.",
+        uploadNameTitle: "زیادکردنی گۆرانی", addTrack: "زیادکردن",
+        renameTitle: "دەستکاریکردنی گۆرانی", songNameLabel: "ناوی گۆرانی", songCoverLabel: "بەرگی گۆرانی",
+        cancel: "هەڵوەشاندنەوە", save: "پاشەکەوتکردن", close: "داخستن",
+        pickCover: "هەڵبژاردنی وێنە", changeCover: "گۆڕینی وێنە", removeCover: "لابردنی وێنە",
+        supportTitle: "پشتیوانی گەشەپێدەر", supportSub: "بۆ پشتیوانی پەرەپێدانی ماڵپەڕ بنێرە بۆ ماستەرکارد",
+        cardHolderLabel: "وەرگر: احمد | Kul", copyNumber: "کۆپیکردنی ژمارە", copied: "ژمارەی کارت کۆپی کرا.",
+        credit: "© هەموو مافێک پارێزراوە — احمد | Kul"
       }
     };
 
     const PREFS_PREFIX = "mo_prefs_v1_";
-    let lang = localStorage.getItem("mo_lang") || "ar", mode = "login", repeatMode = 0, shuffleMode = false;
-    let lastStatusKey = "ready", lastStatusKind = "", lastAuthErrText = "", currentUser = null, tracks = [], curIdx = -1, editingTrack = null, pendingFilesQueue = [], currentPendingFile = null;
+    const savedLang = localStorage.getItem("mo_lang");
+    let lang = dict[savedLang] ? savedLang : "ar", mode = "login", repeatMode = 0, shuffleMode = false;
+    let lastStatusKey = "ready", lastStatusKind = "", lastAuthErrText = "", currentUser = null, tracks = [], curIdx = -1;
+    let searchQuery = "", searchOpen = false;
+    let editingTrack = null, editCoverBlob = null, editCoverRemoved = false, editPreviewUrl = "";
+    let pendingFilesQueue = [], currentPendingFile = null, pendingCoverBlob = null, uploadPreviewUrl = "";
     let audioCtx = null, lastTapSoundAt = 0, sessionToken = 0;
 
     const $ = (id) => document.getElementById(id);
-    const audio = $("audio"), seek = $("seek"), dropdown = $("dropdown"), menuBtn = $("menu-btn");
+    const audio = $("audio"), seek = $("seek"), dropdown = $("dropdown"), menuBtn = $("menu-btn"), langMenu = $("lang-menu"), langBtn = $("lang-btn");
+
+    const NOTE_SVG = `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
+    const IMG_PLACEHOLDER_SVG = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
+
+    const fmtDur = (s) => isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "—";
+
+    function probeMediaDuration(blob) {
+      return new Promise((resolve) => {
+        if (!blob) return resolve(0);
+        const probe = document.createElement("audio");
+        const url = URL.createObjectURL(blob);
+        probe.preload = "metadata";
+        const done = (val) => {
+          probe.removeAttribute("src");
+          URL.revokeObjectURL(url);
+          resolve(isFinite(val) && val > 0 ? val : 0);
+        };
+        probe.onloadedmetadata = () => done(probe.duration);
+        probe.onerror = () => done(0);
+        setTimeout(() => done(0), 3000);
+        probe.src = url;
+      });
+    }
+
+    function renderThumb(el, coverUrl, fallbackSvg) {
+      if (!el) return;
+      if (coverUrl) el.innerHTML = `<img src="${coverUrl}" alt="" />`;
+      else el.innerHTML = fallbackSvg;
+    }
+
+    function triggerBtnAnim(el, cls) {
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 480);
+    }
 
     function setDropdownOpen(open) {
       dropdown.classList.toggle("hidden", !open);
       menuBtn.classList.toggle("open", open);
       menuBtn.setAttribute("aria-expanded", String(open));
     }
+    function setLangMenuOpen(open) {
+      langMenu.classList.toggle("hidden", !open);
+      langBtn.classList.toggle("open", open);
+      langBtn.setAttribute("aria-expanded", String(open));
+    }
 
     function syncArtState() {
       const art = $("art-box");
       if (!art) return;
       const isPlaying = !audio.paused && audio.currentSrc;
+      const activeTrack = curIdx >= 0 ? tracks[curIdx] : null;
+      const coverUrl = activeTrack?.coverUrl || "";
       art.classList.toggle("playing", Boolean(isPlaying));
-      art.innerHTML = isPlaying
-        ? `<div class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></div>`
-        : `<svg viewBox="0 0 24 24"><path d="M12,3V13.55A4,4,0,1,0,14,17V7h4V3Z"/></svg>`;
+      $("btn-play").classList.toggle("playing", Boolean(isPlaying));
+
+      const eqHtml = `<div class="art-eq-overlay"><div class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+      if (coverUrl) {
+        art.innerHTML = `<img src="${coverUrl}" alt="" />${isPlaying ? eqHtml : ""}`;
+      } else {
+        art.innerHTML = isPlaying ? `<div class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></div>` : NOTE_SVG;
+      }
     }
 
     function playClickSound() {
@@ -833,14 +805,14 @@
     function initSplash() {
       const splash = $("splash"), timerEl = $("splash-timer");
       if (!splash) return;
-      let remaining = 5;
+      let remaining = 3;
       if (timerEl) timerEl.textContent = `${remaining}s`;
       const interval = setInterval(() => {
         remaining -= 1;
         if (timerEl) timerEl.textContent = `${Math.max(remaining, 0)}s`;
         if (remaining <= 0) clearInterval(interval);
       }, 1000);
-      setTimeout(() => { clearInterval(interval); splash.classList.add("hide"); setTimeout(() => splash.remove(), 420); }, 5000);
+      setTimeout(() => { clearInterval(interval); splash.classList.add("hide"); setTimeout(() => splash.remove(), 420); }, 3000);
     }
 
     function savePrefs() {
@@ -874,15 +846,24 @@
     async function dbPutTrack(rec) { const d = await openDB(); return new Promise((res, rej) => { const tx = d.transaction("tracks", "readwrite"); tx.objectStore("tracks").put(rec); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
     async function dbGetTracksByUid(uid) { const d = await openDB(); return new Promise((res, rej) => { const tx = d.transaction("tracks", "readonly"); const r = tx.objectStore("tracks").index("uid").getAll(uid); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); }); }
     async function dbDeleteTrack(id) { const d = await openDB(); return new Promise((res, rej) => { const tx = d.transaction("tracks", "readwrite"); tx.objectStore("tracks").delete(id); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
-    function revokeCurrentUrls() { for (const tr of tracks) if (tr.url) URL.revokeObjectURL(tr.url); }
+    function revokeCurrentUrls() {
+      for (const tr of tracks) {
+        if (tr.url) URL.revokeObjectURL(tr.url);
+        if (tr.coverUrl) URL.revokeObjectURL(tr.coverUrl);
+      }
+    }
     function setMsg(el, text, kind="", key=null) { if (el.id === "app-msg" && key) { lastStatusKey = key; lastStatusKind = kind; } el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }
 
     function applyLang() {
       const t = dict[lang];
-      document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      const isRtl = lang === "ar" || lang === "ku";
+      document.documentElement.lang = lang; document.documentElement.dir = isRtl ? "rtl" : "ltr";
       document.title = t.appName;
-      $("lang-btn").textContent = t.toggle;
-      if ($("maint-lang-btn")) $("maint-lang-btn").textContent = t.toggle;
+      $("lang-label").textContent = LANG_LABELS[lang];
+      langMenu.querySelectorAll("button[data-lang]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+      $("search-input").placeholder = t.searchPlaceholder;
       document.querySelectorAll("[data-i]").forEach(el => { if (t[el.dataset.i] !== undefined) el.textContent = t[el.dataset.i]; });
       $("auth-box").querySelector("h1").textContent = mode === "login" ? t.authTitle : t.signupTitle;
       setMsg($("auth-msg"), lastAuthErrText, lastAuthErrText ? "err" : "");
@@ -893,15 +874,55 @@
     }
 
     function showView(v) { setDropdownOpen(false); $("view-home").classList.toggle("hidden", v !== "home"); $("view-security").classList.toggle("hidden", v !== "security"); }
-    menuBtn.onclick = (e) => { e.stopPropagation(); setDropdownOpen(dropdown.classList.contains("hidden")); };
-    document.addEventListener("click", (e) => { if (!dropdown.contains(e.target) && e.target !== menuBtn) setDropdownOpen(false); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setDropdownOpen(false); });
+    langBtn.onpointerdown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      playClickSound();
+      setDropdownOpen(false);
+      setLangMenuOpen(langMenu.classList.contains("hidden"));
+    };
+    langBtn.onclick = (e) => e.preventDefault();
+    langMenu.querySelectorAll("button[data-lang]").forEach(btn => {
+      btn.onpointerdown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        playClickSound();
+        lang = btn.dataset.lang;
+        localStorage.setItem("mo_lang", lang);
+        setLangMenuOpen(false);
+        applyLang();
+      };
+    });
+    menuBtn.onpointerdown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      playClickSound();
+      setLangMenuOpen(false);
+      setDropdownOpen(dropdown.classList.contains("hidden"));
+    };
+    menuBtn.onclick = (e) => e.preventDefault();
+    document.addEventListener("pointerdown", (e) => {
+      if (!dropdown.contains(e.target) && e.target !== menuBtn) setDropdownOpen(false);
+      if (!langMenu.contains(e.target) && e.target !== langBtn) setLangMenuOpen(false);
+    }, { passive: true });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setDropdownOpen(false); setLangMenuOpen(false); } });
     $("nav-home").onclick = () => showView("home");
     $("nav-security").onclick = () => { $("sec-pass-panel").classList.add("hidden"); showView("security"); };
     $("nav-support").onclick = () => { setDropdownOpen(false); openModal("support-modal"); };
     $("support-close").onclick = () => closeModal("support-modal");
     $("copy-card-btn").onclick = async () => { try { await navigator.clipboard.writeText("910175031426"); } catch (_) {} setMsg($("support-msg"), dict[lang].copied, "ok"); };
     $("sec-tab-pass").onclick = () => $("sec-pass-panel").classList.toggle("hidden");
+
+    /* SEARCH */
+    $("search-toggle-btn").onclick = () => {
+      searchOpen = !searchOpen;
+      $("search-bar").classList.toggle("hidden", !searchOpen);
+      $("search-toggle-btn").classList.toggle("active", searchOpen);
+      if (searchOpen) $("search-input").focus();
+      else { searchQuery = ""; $("search-input").value = ""; renderList(); }
+    };
+    $("search-input").oninput = (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderList(); };
+    $("search-clear").onclick = () => { searchQuery = ""; $("search-input").value = ""; renderList(); $("search-input").focus(); };
 
     $("btn-change-pass").onclick = async () => {
       const t = dict[lang], user = auth.currentUser;
@@ -914,9 +935,7 @@
         await updatePassword(user, newP);
         $("old-pass").value = ""; $("new-pass").value = "";
         setMsg($("pass-msg"), t.passUpdated, "ok");
-      } catch (_) {
-        setMsg($("pass-msg"), t.passErrOld, "err");
-      }
+      } catch (_) { setMsg($("pass-msg"), t.passErrOld, "err"); }
     };
 
     $("sec-tab-delete").onclick = () => { $("delete-pass-input").value = ""; openModal("delete-acc-modal"); };
@@ -939,10 +958,6 @@
       }
     };
 
-    const toggleLang = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("mo_lang", lang); applyLang(); };
-    $("lang-btn").onclick = toggleLang;
-    if ($("maint-lang-btn")) $("maint-lang-btn").onclick = toggleLang;
-
     $("tab-login").onclick = () => { mode = "login"; $("tab-login").classList.add("active"); $("tab-signup").classList.remove("active"); lastAuthErrText = ""; applyLang(); };
     $("tab-signup").onclick = () => { mode = "signup"; $("tab-signup").classList.add("active"); $("tab-login").classList.remove("active"); lastAuthErrText = ""; applyLang(); };
 
@@ -952,8 +967,7 @@
       try {
         if (mode === "signup") await createUserWithEmailAndPassword(auth, email, pass);
         else await signInWithEmailAndPassword(auth, email, pass);
-        lastAuthErrText = "";
-        setMsg($("auth-msg"), "");
+        lastAuthErrText = ""; setMsg($("auth-msg"), "");
       } catch (err) {
         const code = err?.code || "";
         if (code.includes("email-already-in-use")) lastAuthErrText = t.emailExists;
@@ -965,77 +979,190 @@
 
     $("nav-logout").onclick = async () => { setDropdownOpen(false); await signOut(auth).catch(() => {}); };
 
+    /* UPLOAD WITH TITLE + COVER + DURATION */
+    function resetUploadCover() {
+      pendingCoverBlob = null;
+      if (uploadPreviewUrl) { URL.revokeObjectURL(uploadPreviewUrl); uploadPreviewUrl = ""; }
+      $("upload-cover-input").value = "";
+      renderThumb($("upload-cover-preview"), "", IMG_PLACEHOLDER_SVG);
+    }
     function showNextUploadNamePrompt() {
       const file = pendingFilesQueue.shift();
-      if (!file) { currentPendingFile = null; closeModal("upload-name-modal"); return; }
+      if (!file) { currentPendingFile = null; resetUploadCover(); closeModal("upload-name-modal"); return; }
       currentPendingFile = file;
+      resetUploadCover();
       $("upload-file-hint").textContent = file.name;
       $("upload-name-input").value = file.name.replace(/\.[^/.]+$/, "");
       openModal("upload-name-modal");
     }
-    $("file-input").onchange = (e) => { const files = Array.from(e.target.files || []); e.target.value = ""; if (files.length) { pendingFilesQueue.push(...files); if (!currentPendingFile) showNextUploadNamePrompt(); } };
+    $("file-input").onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = "";
+      if (files.length) { pendingFilesQueue.push(...files); if (!currentPendingFile) showNextUploadNamePrompt(); }
+    };
+    $("upload-cover-input").onchange = (e) => {
+      const img = e.target.files?.[0];
+      if (!img) return;
+      if (uploadPreviewUrl) URL.revokeObjectURL(uploadPreviewUrl);
+      pendingCoverBlob = img;
+      uploadPreviewUrl = URL.createObjectURL(img);
+      renderThumb($("upload-cover-preview"), uploadPreviewUrl, IMG_PLACEHOLDER_SVG);
+    };
+    $("upload-cover-clear").onclick = resetUploadCover;
     $("upload-name-cancel").onclick = showNextUploadNamePrompt;
     $("upload-name-confirm").onclick = async () => {
       if (!currentPendingFile || !currentUser) return;
       const title = $("upload-name-input").value.trim() || currentPendingFile.name.replace(/\.[^/.]+$/, "");
       const id = currentUser.uid + "_" + crypto.randomUUID(), createdAt = Date.now();
-      await dbPutTrack({ id, uid: currentUser.uid, title, blob: currentPendingFile, createdAt });
-      await cloudAdapter.syncTrack(currentUser.uid, { id, title, createdAt }).catch(() => {});
-      tracks.unshift({ id, title, url: URL.createObjectURL(currentPendingFile), createdAt, hasLocalFile: true });
+      const coverBlob = pendingCoverBlob || null;
+      const duration = await probeMediaDuration(currentPendingFile);
+      await dbPutTrack({ id, uid: currentUser.uid, title, blob: currentPendingFile, coverBlob, duration, createdAt });
+      await cloudAdapter.syncTrack(currentUser.uid, { id, title, duration, createdAt }).catch(() => {});
+      tracks.unshift({
+        id, title, duration,
+        url: URL.createObjectURL(currentPendingFile),
+        coverUrl: coverBlob ? URL.createObjectURL(coverBlob) : "",
+        createdAt, hasLocalFile: true
+      });
       if (curIdx >= 0) curIdx += 1;
-      renderList(); savePrefs(); setMsg($("app-msg"), dict[lang].addedSaved, "ok", "addedSaved"); showNextUploadNamePrompt();
+      renderList(); syncArtState(); savePrefs();
+      setMsg($("app-msg"), dict[lang].addedSaved, "ok", "addedSaved");
+      showNextUploadNamePrompt();
     };
 
-    function syncNowPlayingTitle(tr) { $("np-title").textContent = tr.title; $("np-sub").textContent = tr.hasLocalFile ? dict[lang].localTag : dict[lang].cloudOnlyTag; }
+    function syncNowPlayingTitle(tr) {
+      $("np-title").textContent = tr.title;
+      $("np-sub").textContent = tr.hasLocalFile ? dict[lang].localTag : dict[lang].cloudOnlyTag;
+      syncArtState();
+    }
     function playAt(i) {
       if (i < 0 || i >= tracks.length) return;
       const tr = tracks[i];
-      if (!tr.url || !tr.hasLocalFile) {
-        setMsg($("app-msg"), dict[lang].needLocalFile, "err");
-        return;
-      }
+      if (!tr.url || !tr.hasLocalFile) { setMsg($("app-msg"), dict[lang].needLocalFile, "err"); return; }
       curIdx = i; syncNowPlayingTitle(tr); audio.src = tr.url; savePrefs(); audio.play().catch(() => {}); renderList();
     }
     $("btn-play").onclick = () => { if (!audio.src && tracks.length) return playAt(curIdx >= 0 ? curIdx : 0); audio.paused ? audio.play().catch(() => {}) : audio.pause(); };
-    $("btn-prev").onclick = () => { if (tracks.length) playAt(shuffleMode ? Math.floor(Math.random()*tracks.length) : (curIdx-1+tracks.length)%tracks.length); };
-    $("btn-next").onclick = () => { if (tracks.length) playAt(shuffleMode ? Math.floor(Math.random()*tracks.length) : (curIdx+1)%tracks.length); };
-    $("btn-repeat").onclick = () => { repeatMode = (repeatMode+1)%3; syncControlStates(); savePrefs(); };
-    $("btn-shuffle").onclick = () => { shuffleMode = !shuffleMode; syncControlStates(); savePrefs(); };
+    $("btn-prev").onclick = () => { triggerBtnAnim($("btn-prev"), "anim-prev"); if (tracks.length) playAt(shuffleMode ? Math.floor(Math.random()*tracks.length) : (curIdx-1+tracks.length)%tracks.length); };
+    $("btn-next").onclick = () => { triggerBtnAnim($("btn-next"), "anim-next"); if (tracks.length) playAt(shuffleMode ? Math.floor(Math.random()*tracks.length) : (curIdx+1)%tracks.length); };
+    $("btn-repeat").onclick = () => { triggerBtnAnim($("btn-repeat"), "anim-rep"); repeatMode = (repeatMode+1)%3; syncControlStates(); savePrefs(); };
+    $("btn-shuffle").onclick = () => { triggerBtnAnim($("btn-shuffle"), "anim-shuf"); shuffleMode = !shuffleMode; syncControlStates(); savePrefs(); };
 
-    audio.onplay = () => { $("play-svg").innerHTML = `<path d="M6,19h4V5H6Zm8-14v14h4V5Z"/>`; syncArtState(); };
-    audio.onpause = () => { $("play-svg").innerHTML = `<path d="M8,5v14l11-7Z"/>`; syncArtState(); };
+    audio.onplay = () => { $("play-svg").innerHTML = `<path d="M6 19h4V5H6zm8-14v14h4V5z"/>`; syncArtState(); };
+    audio.onpause = () => { $("play-svg").innerHTML = `<path d="M8 5v14l11-7z"/>`; syncArtState(); };
+    audio.onloadedmetadata = async () => {
+      if (curIdx >= 0 && tracks[curIdx] && isFinite(audio.duration) && audio.duration > 0) {
+        const tr = tracks[curIdx];
+        if (!tr.duration || Math.abs(tr.duration - audio.duration) > 1) {
+          tr.duration = audio.duration;
+          renderList();
+          if (currentUser) {
+            cloudAdapter.updateDuration(currentUser.uid, tr.id, tr.duration).catch(() => {});
+            const list = await dbGetTracksByUid(currentUser.uid).catch(() => []);
+            const rec = list.find(r => r.id === tr.id);
+            if (rec) { rec.duration = tr.duration; await dbPutTrack(rec).catch(() => {}); }
+          }
+        }
+      }
+    };
     audio.ontimeupdate = () => { if (audio.duration) seek.value = Math.round((audio.currentTime/audio.duration)*100); const fmt = s => isFinite(s)?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`:"0:00"; $("cur").textContent = fmt(audio.currentTime); $("dur").textContent = fmt(audio.duration); };
     seek.oninput = () => { if (audio.duration) audio.currentTime = (seek.value/100)*audio.duration; };
     audio.onended = () => { if (repeatMode === 2) return playAt(curIdx); if (shuffleMode && tracks.length) return playAt(Math.floor(Math.random()*tracks.length)); if (curIdx+1 < tracks.length) return playAt(curIdx+1); if (repeatMode === 1 && tracks.length) return playAt(0); };
 
+    /* EDIT TITLE + COVER */
     const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    function openRenameModal(track) { editingTrack = track; $("rename-input").value = track.title; openModal("rename-modal"); }
-    $("rename-cancel").onclick = () => { closeModal("rename-modal"); editingTrack = null; };
+    function clearEditPreview() {
+      if (editPreviewUrl) { URL.revokeObjectURL(editPreviewUrl); editPreviewUrl = ""; }
+    }
+    function openRenameModal(track) {
+      clearEditPreview();
+      editingTrack = track;
+      editCoverBlob = null;
+      editCoverRemoved = false;
+      $("rename-cover-input").value = "";
+      $("rename-input").value = track.title;
+      renderThumb($("rename-cover-preview"), track.coverUrl || "", IMG_PLACEHOLDER_SVG);
+      openModal("rename-modal");
+    }
+    $("rename-cover-input").onchange = (e) => {
+      const img = e.target.files?.[0];
+      if (!img) return;
+      clearEditPreview();
+      editCoverBlob = img;
+      editCoverRemoved = false;
+      editPreviewUrl = URL.createObjectURL(img);
+      renderThumb($("rename-cover-preview"), editPreviewUrl, IMG_PLACEHOLDER_SVG);
+    };
+    $("rename-cover-clear").onclick = () => {
+      clearEditPreview();
+      editCoverBlob = null;
+      editCoverRemoved = true;
+      $("rename-cover-input").value = "";
+      renderThumb($("rename-cover-preview"), "", IMG_PLACEHOLDER_SVG);
+    };
+    $("rename-cancel").onclick = () => { clearEditPreview(); closeModal("rename-modal"); editingTrack = null; editCoverBlob = null; editCoverRemoved = false; };
     $("rename-save").onclick = async () => {
       const title = $("rename-input").value.trim(); if (!title || !editingTrack || !currentUser) return;
-      const target = tracks.find(t => t.id === editingTrack.id); if (target) target.title = title;
+      const target = tracks.find(t => t.id === editingTrack.id);
       const list = await dbGetTracksByUid(currentUser.uid).catch(() => []);
       const rec = list.find(r => r.id === editingTrack.id);
+
+      let nextCoverUrl = target?.coverUrl || "";
+      if (editCoverRemoved) {
+        if (target?.coverUrl) URL.revokeObjectURL(target.coverUrl);
+        nextCoverUrl = "";
+        if (rec) rec.coverBlob = null;
+      } else if (editCoverBlob) {
+        if (target?.coverUrl) URL.revokeObjectURL(target.coverUrl);
+        nextCoverUrl = URL.createObjectURL(editCoverBlob);
+        if (rec) rec.coverBlob = editCoverBlob;
+      }
+
+      if (target) { target.title = title; target.coverUrl = nextCoverUrl; }
       if (rec) { rec.title = title; await dbPutTrack(rec).catch(() => {}); }
       await cloudAdapter.renameTrack(currentUser.uid, editingTrack.id, title).catch(() => {});
+
       if (curIdx >= 0 && tracks[curIdx]?.id === editingTrack.id) syncNowPlayingTitle(tracks[curIdx]);
-      renderList(); closeModal("rename-modal"); editingTrack = null;
+      renderList(); clearEditPreview(); closeModal("rename-modal"); editingTrack = null; editCoverBlob = null; editCoverRemoved = false;
     };
 
     function renderList() {
       const t = dict[lang], box = $("list"); box.innerHTML = "";
-      if (!tracks.length) { box.innerHTML = `<div class="muted" style="padding:14px 0; text-align:center;">${t.empty}</div>`; return; }
-      tracks.forEach((tr, i) => {
+      if (!tracks.length) { box.innerHTML = `<div class="muted" style="padding:18px 0; text-align:center;">${t.empty}</div>`; return; }
+
+      const filtered = tracks
+        .map((tr, i) => ({ tr, i }))
+        .filter(({ tr }) => !searchQuery || tr.title.toLowerCase().includes(searchQuery));
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="muted" style="padding:18px 0; text-align:center;">${t.noSearchResults}</div>`;
+        return;
+      }
+
+      filtered.forEach(({ tr, i }) => {
         const div = document.createElement("div"); div.className = "track" + (i === curIdx ? " active" : "");
-        div.style.animationDelay = `${Math.min(i * 35, 280)}ms`;
         const tag = tr.hasLocalFile ? t.localTag : t.cloudOnlyTag;
-        div.innerHTML = `<div class="t-info"><div class="t-title">${esc(tr.title)}</div><div class="t-meta">${esc(tag)}</div></div><div class="t-actions"><button class="btn btn-soft act-play">${t.play}</button><button class="btn btn-soft act-edit">${t.edit}</button><button class="btn btn-del act-del">${t.del}</button></div>`;
+        const durText = fmtDur(tr.duration);
+        const coverHtml = tr.coverUrl ? `<img src="${tr.coverUrl}" alt="" />` : NOTE_SVG;
+        div.innerHTML = `
+          <div class="t-row">
+            <div class="t-cover">${coverHtml}</div>
+            <div style="min-width:0; flex:1;">
+              <div class="t-title">${esc(tr.title)}</div>
+              <div class="t-meta"><span>${esc(tag)}</span><span>•</span><span class="t-dur">${durText}</span></div>
+            </div>
+          </div>
+          <div class="t-actions">
+            <button class="btn btn-soft act-play">${t.play}</button>
+            <button class="btn btn-soft act-edit">${t.edit}</button>
+            <button class="btn btn-del act-del">${t.del}</button>
+          </div>`;
         const playBtn = div.querySelector(".act-play"), editBtn = div.querySelector(".act-edit"), delBtn = div.querySelector(".act-del");
         bindInstantTap(playBtn); bindInstantTap(editBtn); bindInstantTap(delBtn);
         playBtn.onclick = () => playAt(i);
         editBtn.onclick = () => openRenameModal(tr);
         delBtn.onclick = async () => {
           if (tr.url) URL.revokeObjectURL(tr.url);
+          if (tr.coverUrl) URL.revokeObjectURL(tr.coverUrl);
           tracks = tracks.filter(x => x.id !== tr.id);
           await dbDeleteTrack(tr.id).catch(() => {});
           if (currentUser) await cloudAdapter.deleteTrack(currentUser.uid, tr.id).catch(() => {});
@@ -1048,13 +1175,14 @@
     }
 
     [
-      "menu-btn", "nav-home", "nav-security", "nav-support", "nav-logout",
-      "lang-btn", "maint-lang-btn", "tab-login", "tab-signup", "auth-submit",
+      "nav-home", "nav-security", "nav-support", "nav-logout",
+      "tab-login", "tab-signup", "auth-submit",
       "btn-play", "btn-prev", "btn-next", "btn-repeat", "btn-shuffle",
+      "search-toggle-btn", "search-clear",
       "sec-tab-pass", "btn-change-pass", "sec-tab-delete",
       "delete-no-btn", "delete-yes-btn", "support-close",
-      "upload-name-cancel", "upload-name-confirm", "rename-cancel", "rename-save",
-      "copy-card-btn"
+      "upload-name-cancel", "upload-name-confirm", "upload-cover-clear",
+      "rename-cancel", "rename-save", "rename-cover-clear", "copy-card-btn"
     ].forEach(id => bindInstantTap($(id)));
 
     async function enterSession(user) {
@@ -1070,21 +1198,25 @@
 
       const merged = new Map();
       if (Array.isArray(cloudRecs)) {
-        for (const c of cloudRecs) merged.set(c.id, { id: c.id, title: c.title, createdAt: c.createdAt || 0 });
+        for (const c of cloudRecs) merged.set(c.id, { id: c.id, title: c.title, duration: c.duration || 0, createdAt: c.createdAt || 0 });
       }
       for (const r of localRecs) {
         const prev = merged.get(r.id);
-        merged.set(r.id, { id: r.id, title: prev?.title || r.title, createdAt: Math.max(prev?.createdAt || 0, r.createdAt || 0) });
+        merged.set(r.id, {
+          id: r.id,
+          title: prev?.title || r.title,
+          duration: Math.max(prev?.duration || 0, r.duration || 0),
+          createdAt: Math.max(prev?.createdAt || 0, r.createdAt || 0)
+        });
       }
 
       tracks = Array.from(merged.values())
         .map(item => {
           const rec = localMap.get(item.id);
           return {
-            id: item.id,
-            title: item.title,
-            createdAt: item.createdAt,
+            id: item.id, title: item.title, duration: item.duration || 0, createdAt: item.createdAt,
             url: rec?.blob ? URL.createObjectURL(rec.blob) : "",
+            coverUrl: rec?.coverBlob ? URL.createObjectURL(rec.coverBlob) : "",
             hasLocalFile: Boolean(rec?.blob)
           };
         })
@@ -1097,26 +1229,44 @@
         if (idx !== -1 && tracks[idx].hasLocalFile) { curIdx = idx; audio.src = tracks[idx].url; syncNowPlayingTitle(tracks[idx]); }
       }
       renderList();
+
+      for (const tr of tracks) {
+        if (token !== sessionToken) return;
+        if (tr.hasLocalFile && !tr.duration) {
+          const rec = localMap.get(tr.id);
+          if (rec?.blob) {
+            const d = await probeMediaDuration(rec.blob);
+            if (d > 0) {
+              tr.duration = d;
+              rec.duration = d;
+              await dbPutTrack(rec).catch(() => {});
+              cloudAdapter.updateDuration(user.uid, tr.id, d).catch(() => {});
+              renderList();
+            }
+          }
+        }
+      }
     }
 
     onAuthStateChanged(auth, (user) => {
-      if (MAINTENANCE_MODE) return;
       if (user) {
         enterSession(user);
       } else {
         sessionToken += 1;
         audio.pause(); audio.removeAttribute("src"); revokeCurrentUrls(); syncArtState();
         tracks = []; curIdx = -1; currentUser = null;
+        searchQuery = ""; searchOpen = false;
+        $("search-bar").classList.add("hidden");
+        $("search-toggle-btn").classList.remove("active");
+        $("search-input").value = "";
         setDropdownOpen(false);
+        setLangMenuOpen(false);
         $("auth-box").classList.remove("hidden"); $("app-box").classList.add("hidden"); menuBtn.classList.add("hidden");
         renderList();
       }
     });
 
     applyLang();
-    if (MAINTENANCE_MODE) {
-      $("maintenance-screen").classList.remove("hidden");
-    }
     initSplash();
   </script>
 </body>
