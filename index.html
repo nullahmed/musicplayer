@@ -36,11 +36,11 @@
     }
     html[lang="en"] body { font-family: "Inter", "Cairo", system-ui, sans-serif; }
 
-    /* SPLASH SCREEN */
+    /* WELCOME GATE + SPLASH SCREEN */
     .splash {
       position: fixed; inset: 0; z-index: 999; background: #0d1017;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; padding: 24px; overflow: hidden;
+      gap: 14px; padding: 24px; overflow: hidden; text-align: center;
       transition: opacity 0.38s var(--ease-press), visibility 0.38s var(--ease-press);
     }
     .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -58,15 +58,31 @@
       animation: playPulse 2s ease-in-out infinite;
     }
     .splash-logo svg { width: 32px; height: 32px; fill: none; stroke: #e2e8f0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .splash-title { font-size: 20px; font-weight: 800; color: #f1f5f9; position: relative; z-index: 1; letter-spacing: 0.4px; }
+    .splash-title { font-size: 22px; font-weight: 800; color: #f1f5f9; position: relative; z-index: 1; letter-spacing: 0.4px; }
+    .splash-welcome-text { max-width: 340px; font-size: 13px; line-height: 1.7; color: var(--muted); position: relative; z-index: 1; margin: 0; }
+    .splash-start-btn {
+      position: relative; z-index: 1;
+      border: 1px solid rgba(248, 250, 252, 0.35);
+      border-radius: 999px;
+      padding: 12px 30px;
+      font-size: 15px; font-weight: 800; font-family: inherit;
+      color: #f8fafc;
+      background: linear-gradient(135deg, #334155, #64748b);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-press), border-color 0.2s ease;
+    }
+    .splash-start-btn:active { transform: scale(0.95); }
+
     .splash-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; position: relative; z-index: 1; }
     .splash-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); animation: splashBlink 1s ease-in-out infinite; }
-    .splash-bar { width: 210px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; position: relative; z-index: 1; }
-    .splash-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #64748b, #f8fafc); transform-origin: inline-start; animation: splashLoad 3s linear forwards; }
+    .splash-bar { width: 220px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; position: relative; z-index: 1; }
+    .splash-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #64748b, #f8fafc); transform-origin: inline-start; transform: scaleX(0); }
+    .splash-bar-fill.run { animation: splashLoad 25s linear forwards; }
     .splash-timer {
       position: relative; z-index: 1;
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 12px; border-radius: 999px;
+      padding: 5px 14px; border-radius: 999px;
       background: #181c27; border: 1px solid var(--line);
       font-size: 12px; font-weight: 800; color: #f1f5f9;
       direction: ltr; font-variant-numeric: tabular-nums;
@@ -400,18 +416,28 @@
   </style>
 </head>
 <body>
-  <!-- صوت شاشة البداية فقط -->
   <audio id="splash-audio" src="./splash-music.mp3" preload="auto" playsinline></audio>
 
-  <div id="splash" class="splash" role="status" aria-live="polite">
+  <div id="splash" class="splash" role="dialog" aria-modal="true">
     <div class="splash-scan" aria-hidden="true"></div>
     <div class="splash-logo">
       <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     </div>
     <div class="splash-title" data-i="appName">KulWave</div>
-    <div class="splash-status"><span class="splash-dot"></span><span id="splash-status-text" data-i="loading">جاري التحميل...</span></div>
-    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
-    <div id="splash-timer" class="splash-timer">3s</div>
+
+    <!-- رسالة الترحيب + زر ابدأ -->
+    <div id="splash-welcome" style="display:flex; flex-direction:column; align-items:center; gap:14px; position:relative; z-index:1;">
+      <p class="splash-welcome-text" data-i="welcomeText">أهلاً بك في KulWave. اضغط «ابدأ» لتشغيل شاشة البداية والموسيقى لمدة 25 ثانية قبل الدخول.</p>
+      <button id="splash-start-btn" class="splash-start-btn" type="button" data-i="startBtn">ابدأ</button>
+    </div>
+
+    <!-- شاشة البداية (25 ثانية) بعد الضغط على ابدأ -->
+    <div id="splash-running" class="hidden" style="display:flex; flex-direction:column; align-items:center; gap:14px; position:relative; z-index:1;">
+      <div class="splash-status"><span class="splash-dot"></span><span id="splash-status-text" data-i="loading">جاري التحميل...</span></div>
+      <div class="splash-bar"><div id="splash-bar-fill" class="splash-bar-fill"></div></div>
+      <div id="splash-timer" class="splash-timer">25s</div>
+    </div>
+
     <div class="splash-lang-wrap">
       <button id="splash-lang-btn" class="pill" type="button" aria-expanded="false" aria-haspopup="menu">
         <span id="splash-lang-label">العربية</span>
@@ -673,7 +699,10 @@
 
     const dict = {
       ar: {
-        appName: "KulWave", loading: "جاري التحميل...", ready: "",
+        appName: "KulWave",
+        welcomeText: "أهلاً بك في KulWave. اضغط «ابدأ» لتشغيل شاشة البداية والموسيقى لمدة 25 ثانية قبل الدخول.",
+        startBtn: "ابدأ",
+        loading: "جاري التحميل...", ready: "",
         navHome: "الصفحة الرئيسية", navSecurity: "الأمان والخصوصية", navSupport: "دعم المطور", logout: "تسجيل الخروج",
         changePassTab: "تغيير كلمة المرور", deleteAccTab: "حذف الحساب", oldPass: "ادخل كلمة المرور", newPass: "كلمة المرور الجديدة",
         updatePassBtn: "تحديث كلمة المرور", passReady: "", passUpdated: "تم تحديث كلمة المرور بنجاح.",
@@ -698,7 +727,10 @@
         credit: "© جميع الحقوق محفوظة — احمد | Kul"
       },
       en: {
-        appName: "KulWave", loading: "Loading...", ready: "",
+        appName: "KulWave",
+        welcomeText: "Welcome to KulWave. Tap «Start» to play the 25s splash screen and music before entering.",
+        startBtn: "Start",
+        loading: "Loading...", ready: "",
         navHome: "Home", navSecurity: "Security & Privacy", navSupport: "Support Developer", logout: "Sign Out",
         changePassTab: "Change Password", deleteAccTab: "Delete Account", oldPass: "Enter Password", newPass: "New Password",
         updatePassBtn: "Update Password", passReady: "", passUpdated: "Password updated successfully.",
@@ -744,21 +776,21 @@
 
     const fmtDur = (s) => isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "—";
 
-    let splashActive = true;
+    const SPLASH_SECONDS = 25;
+    let splashCountdown = null;
+    let splashFinishTimer = null;
     let splashFadeTimer = null;
 
     function stopSplashAudio(immediate = false) {
-      splashActive = false;
       clearInterval(splashFadeTimer);
       if (!splashAudio) return;
       if (immediate) {
         splashAudio.pause();
         splashAudio.currentTime = 0;
-        splashAudio.removeAttribute("src");
-        splashAudio.load();
+        splashAudio.volume = 1;
         return;
       }
-      const step = Math.max(splashAudio.volume / 6, 0.08);
+      const step = Math.max(splashAudio.volume / 8, 0.08);
       splashFadeTimer = setInterval(() => {
         if (!splashAudio || splashAudio.paused || splashAudio.volume <= step) {
           clearInterval(splashFadeTimer);
@@ -766,8 +798,6 @@
             splashAudio.pause();
             splashAudio.currentTime = 0;
             splashAudio.volume = 1;
-            splashAudio.removeAttribute("src");
-            splashAudio.load();
           }
         } else {
           splashAudio.volume = Math.max(0, splashAudio.volume - step);
@@ -775,10 +805,54 @@
       }, 60);
     }
 
-    function tryPlaySplashAudio() {
-      if (!splashActive || !splashAudio) return;
-      splashAudio.volume = 0.85;
-      splashAudio.play().catch(() => {});
+    function finishSplashAndEnterSite() {
+      clearInterval(splashCountdown);
+      clearTimeout(splashFinishTimer);
+      stopSplashAudio(false);
+      const splash = $("splash");
+      if (!splash) return;
+      splash.classList.add("hide");
+      setTimeout(() => {
+        stopSplashAudio(true);
+        splash.remove();
+      }, 420);
+    }
+
+    function startSplashSequence() {
+      const welcome = $("splash-welcome");
+      const running = $("splash-running");
+      const barFill = $("splash-bar-fill");
+      const timerEl = $("splash-timer");
+
+      if (welcome) welcome.classList.add("hidden");
+      if (running) running.classList.remove("hidden");
+
+      let remaining = SPLASH_SECONDS;
+      if (timerEl) timerEl.textContent = `${remaining}s`;
+
+      if (barFill) {
+        barFill.classList.remove("run");
+        void barFill.offsetWidth;
+        barFill.classList.add("run");
+      }
+
+      if (splashAudio) {
+        splashAudio.currentTime = 0;
+        splashAudio.volume = 1;
+        splashAudio.play().catch(() => {});
+      }
+
+      clearInterval(splashCountdown);
+      clearTimeout(splashFinishTimer);
+
+      splashCountdown = setInterval(() => {
+        remaining -= 1;
+        if (timerEl) timerEl.textContent = `${Math.max(remaining, 0)}s`;
+        if (remaining === 1) stopSplashAudio(false);
+        if (remaining <= 0) clearInterval(splashCountdown);
+      }, 1000);
+
+      splashFinishTimer = setTimeout(finishSplashAndEnterSite, SPLASH_SECONDS * 1000);
     }
 
     function probeMediaDuration(blob) {
@@ -873,38 +947,6 @@
       el.addEventListener("pointerdown", () => playClickSound(), { passive: true });
     }
 
-    function initSplash() {
-      const splash = $("splash"), timerEl = $("splash-timer");
-      if (!splash) return;
-      let remaining = 3;
-      if (timerEl) timerEl.textContent = `${remaining}s`;
-      tryPlaySplashAudio();
-
-      const unlockSplashAudio = () => {
-        if (!splashActive) return;
-        tryPlaySplashAudio();
-      };
-      splash.addEventListener("pointerdown", unlockSplashAudio, { passive: true });
-      document.addEventListener("pointerdown", unlockSplashAudio, { once: true, passive: true });
-
-      const interval = setInterval(() => {
-        remaining -= 1;
-        if (timerEl) timerEl.textContent = `${Math.max(remaining, 0)}s`;
-        if (remaining === 1) stopSplashAudio(false);
-        if (remaining <= 0) clearInterval(interval);
-      }, 1000);
-
-      setTimeout(() => {
-        clearInterval(interval);
-        stopSplashAudio(false);
-        splash.classList.add("hide");
-        setTimeout(() => {
-          stopSplashAudio(true);
-          splash.remove();
-        }, 420);
-      }, 3000);
-    }
-
     function savePrefs() {
       if (!currentUser) return;
       try {
@@ -991,7 +1033,7 @@
 
     function bindLangMenuEvents(btnEl, menuEl) {
       if (!btnEl || !menuEl) return;
-      btnEl.addEventListener("pointerdown", () => { playClickSound(); tryPlaySplashAudio(); }, { passive: true });
+      btnEl.addEventListener("pointerdown", () => playClickSound(), { passive: true });
       btnEl.addEventListener("click", (e) => {
         e.stopPropagation();
         playClickSound();
@@ -1000,7 +1042,7 @@
         setLangMenuOpen(menuEl === langMenu ? willOpen : false);
         setSplashLangMenuOpen(menuEl === splashLangMenu ? willOpen : false);
       });
-      menuEl.addEventListener("pointerdown", () => { playClickSound(); tryPlaySplashAudio(); }, { passive: true });
+      menuEl.addEventListener("pointerdown", () => playClickSound(), { passive: true });
       menuEl.addEventListener("click", (e) => {
         const item = e.target.closest("button[data-lang]");
         if (!item) return;
@@ -1012,6 +1054,11 @@
 
     bindLangMenuEvents(langBtn, langMenu);
     bindLangMenuEvents(splashLangBtn, splashLangMenu);
+
+    $("splash-start-btn").addEventListener("click", () => {
+      playClickSound();
+      startSplashSequence();
+    });
 
     menuBtn.addEventListener("pointerdown", () => playClickSound(), { passive: true });
     menuBtn.addEventListener("click", (e) => {
@@ -1392,7 +1439,6 @@
     });
 
     applyLang();
-    initSplash();
   </script>
 </body>
 </html>
