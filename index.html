@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>استمع</title>
+  <title>KulWave</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -36,7 +36,7 @@
     }
     html[lang="en"] body { font-family: "Inter", "Cairo", system-ui, sans-serif; }
 
-    /* SPLASH SCREEN - MODEL 1 (BAR) + MODEL 11 (PULSING DOT TIMER) */
+    /* SPLASH SCREEN */
     .splash {
       position: fixed; inset: 0; z-index: 999; background: #0d1017;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -58,7 +58,7 @@
       animation: playPulse 2s ease-in-out infinite;
     }
     .splash-logo svg { width: 32px; height: 32px; fill: none; stroke: #e2e8f0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .splash-title { font-size: 20px; font-weight: 800; color: #f1f5f9; position: relative; z-index: 1; }
+    .splash-title { font-size: 20px; font-weight: 800; color: #f1f5f9; position: relative; z-index: 1; letter-spacing: 0.4px; }
     .splash-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; position: relative; z-index: 1; }
     .splash-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); animation: splashBlink 1s ease-in-out infinite; }
     .splash-bar { width: 210px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; position: relative; z-index: 1; }
@@ -75,6 +75,24 @@
       content: ""; width: 6px; height: 6px; border-radius: 50%;
       background: #e2e8f0; animation: splashBlink 1s ease-in-out infinite;
     }
+    .splash-lang-wrap {
+      position: relative; z-index: 1002;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      margin-top: 2px;
+    }
+    .splash-lang-menu {
+      position: relative;
+      background: #141822; border: 1px solid rgba(203, 213, 225, 0.28);
+      will-change: transform, opacity;
+      animation: menuPop 0.12s ease-out both;
+    }
+    .splash-lang-menu button {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      border: 0; background: transparent;
+      color: var(--text); font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .splash-lang-menu button:hover { background: rgba(148, 163, 184, 0.14); }
+    .splash-lang-menu button.active { color: #f8fafc; background: rgba(148, 163, 184, 0.22); }
 
     @keyframes splashLoad { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
     @keyframes splashBlink { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
@@ -115,19 +133,33 @@
     .pill:active { transform: scale(0.95); }
     .pill.open { border-color: var(--accent-2); background: rgba(148, 163, 184, 0.18); }
     .lang-menu {
-      position: absolute; top: 46px; inset-inline-start: 0; width: 164px;
+      position: absolute; inset-inline-start: 0;
       background: #141822; border: 1px solid rgba(203, 213, 225, 0.28);
-      border-radius: 16px; padding: 5px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
       z-index: 420; will-change: transform, opacity;
       animation: menuPop 0.12s ease-out both;
     }
     .lang-menu button {
       width: 100%; display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 12px; border: 0; border-radius: 11px; background: transparent;
-      color: var(--text); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      border: 0; background: transparent;
+      color: var(--text); font-family: inherit; font-weight: 700; cursor: pointer;
     }
     .lang-menu button:hover { background: rgba(148, 163, 184, 0.14); }
     .lang-menu button.active { color: #f8fafc; background: rgba(148, 163, 184, 0.22); }
+
+    .lang-menu,
+    .splash-lang-menu {
+      width: 126px;
+      border-radius: 13px;
+      padding: 3px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+    }
+    .lang-menu { top: 40px; }
+    .lang-menu button,
+    .splash-lang-menu button {
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 12px;
+    }
 
     .menu-btn {
       width: 36px; height: 36px; border-radius: 999px;
@@ -211,35 +243,46 @@
     .seek { width: 100%; accent-color: #cbd5e1; cursor: pointer; height: 5px; }
     .time { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); direction: ltr; margin-top: 6px; }
 
-    /* COMPACT ANIMATED GREY CIRCULAR CONTROLS + GLASS SPACERS */
-    .ctrls { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 18px; }
-    .ctrl-gap {
-      width: 10px; height: 26px; border-radius: 8px; flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+    /* MODEL 4: TRACK RAIL CONTROLS */
+    .ctrls {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding: 6px 10px;
+    }
+    .ctrls::before {
+      content: "";
+      position: absolute;
+      inset-inline: 22px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(203, 213, 225, 0.28), transparent);
+      z-index: 0;
+      pointer-events: none;
     }
     .cbtn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: #23262e;
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      position: relative;
+      z-index: 1;
+      width: 38px; height: 38px; border-radius: 50%;
+      background: #141822;
+      border: 1px solid rgba(148, 163, 184, 0.24);
       color: #f1f5f9;
-      display: grid; place-items: center; cursor: pointer; position: relative;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
       transition: transform 0.2s var(--ease-press), border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
     }
-    .cbtn:hover { border-color: rgba(226, 232, 240, 0.5); background: #2b303b; }
+    .cbtn:hover { border-color: rgba(226, 232, 240, 0.5); background: #1e2433; }
     .cbtn:active { transform: scale(0.86); }
-    .cbtn svg { width: 15px; height: 15px; fill: currentColor; transition: transform 0.25s var(--ease-press); }
+    .cbtn svg { width: 16px; height: 16px; fill: currentColor; transition: transform 0.25s var(--ease-press); }
     .cbtn.big {
-      width: 48px; height: 48px;
-      background: linear-gradient(135deg, #475569, #64748b);
-      color: #ffffff; border: 1px solid rgba(226, 232, 240, 0.38);
-      box-shadow: 0 0 18px rgba(148, 163, 184, 0.22);
+      width: 52px; height: 52px;
+      background: linear-gradient(145deg, #64748b, #334155);
+      color: #ffffff; border: 1px solid rgba(248, 250, 252, 0.35);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
     .cbtn.big.playing { animation: bigRing 2s ease-out infinite; }
-    .cbtn.big svg { width: 19px; height: 19px; }
-    .cbtn.on { border-color: #e2e8f0; color: #ffffff; background: #3b4252; }
+    .cbtn.big svg { width: 20px; height: 20px; }
+    .cbtn.on { border-color: #e2e8f0; color: #ffffff; background: #262e3d; }
     .cbtn.anim-rep svg { animation: repSpin 0.45s var(--ease-press); }
     .cbtn.anim-prev svg { animation: nudgePrev 0.32s var(--ease-press); }
     .cbtn.anim-next svg { animation: nudgeNext 0.32s var(--ease-press); }
@@ -317,7 +360,7 @@
     .t-dur { direction: ltr; font-variant-numeric: tabular-nums; color: #cbd5e1; font-weight: 700; }
     .t-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 
-    /* COVER PICKER INSIDE MODALS (CLEAN & UNCLUTTERED) */
+    /* COVER PICKER INSIDE MODALS */
     .modal-section-label {
       display: block; font-size: 12px; font-weight: 700; color: var(--muted);
       margin-bottom: 6px;
@@ -362,10 +405,20 @@
     <div class="splash-logo">
       <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     </div>
-    <div class="splash-title" data-i="appName">استمع</div>
+    <div class="splash-title" data-i="appName">KulWave</div>
     <div class="splash-status"><span class="splash-dot"></span><span id="splash-status-text" data-i="loading">جاري التحميل...</span></div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
     <div id="splash-timer" class="splash-timer">3s</div>
+    <div class="splash-lang-wrap">
+      <button id="splash-lang-btn" class="pill" type="button" aria-expanded="false" aria-haspopup="menu">
+        <span id="splash-lang-label">العربية</span>
+        <span style="font-size:10px; opacity:.75;">▾</span>
+      </button>
+      <div id="splash-lang-menu" class="splash-lang-menu hidden" role="menu">
+        <button type="button" role="menuitem" data-lang="ar">العربية</button>
+        <button type="button" role="menuitem" data-lang="en">ENGLISH</button>
+      </div>
+    </div>
   </div>
 
   <div class="wrap">
@@ -374,7 +427,7 @@
         <div class="logo">
           <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </div>
-        <span data-i="appName">استمع</span>
+        <span data-i="appName">KulWave</span>
       </div>
       <div class="top-actions">
         <button id="lang-btn" class="pill" type="button" aria-expanded="false" aria-haspopup="menu">
@@ -384,7 +437,6 @@
         <div id="lang-menu" class="lang-menu hidden" role="menu">
           <button type="button" role="menuitem" data-lang="ar">العربية</button>
           <button type="button" role="menuitem" data-lang="en">ENGLISH</button>
-          <button type="button" role="menuitem" data-lang="ku">کوردی</button>
         </div>
         <button id="menu-btn" class="menu-btn hidden" type="button" aria-label="القائمة" aria-expanded="false">⋮</button>
       </div>
@@ -424,13 +476,9 @@
           <div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
           <div class="ctrls">
             <button id="btn-shuffle" class="cbtn" type="button" aria-label="تشغيل عشوائي" title="عشوائي"><svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17zm3.91-5.17 2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4zm.33 9.75-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04z"/></svg></button>
-            <span class="ctrl-gap" aria-hidden="true"></span>
             <button id="btn-prev" class="cbtn" type="button" aria-label="السابق" title="السابق"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg></button>
-            <span class="ctrl-gap" aria-hidden="true"></span>
             <button id="btn-play" class="cbtn big" type="button" aria-label="تشغيل أو إيقاف" title="تشغيل / إيقاف"><svg id="play-svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
-            <span class="ctrl-gap" aria-hidden="true"></span>
             <button id="btn-next" class="cbtn" type="button" aria-label="التالي" title="التالي"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6zm10-12h2v12h-2z"/></svg></button>
-            <span class="ctrl-gap" aria-hidden="true"></span>
             <button id="btn-repeat" class="cbtn" type="button" aria-label="تكرار" title="تكرار"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><span id="rep-badge" class="badge"></span></button>
           </div>
           <div class="pick-row">
@@ -618,11 +666,11 @@
       }
     };
 
-    const LANG_LABELS = { ar: "العربية", en: "ENGLISH", ku: "کوردی" };
+    const LANG_LABELS = { ar: "العربية", en: "ENGLISH" };
 
     const dict = {
       ar: {
-        appName: "استمع", loading: "جاري التحميل...", ready: "",
+        appName: "KulWave", loading: "جاري التحميل...", ready: "",
         navHome: "الصفحة الرئيسية", navSecurity: "الأمان والخصوصية", navSupport: "دعم المطور", logout: "تسجيل الخروج",
         changePassTab: "تغيير كلمة المرور", deleteAccTab: "حذف الحساب", oldPass: "ادخل كلمة المرور", newPass: "كلمة المرور الجديدة",
         updatePassBtn: "تحديث كلمة المرور", passReady: "", passUpdated: "تم تحديث كلمة المرور بنجاح.",
@@ -647,7 +695,7 @@
         credit: "© جميع الحقوق محفوظة — احمد | Kul"
       },
       en: {
-        appName: "Listen", loading: "Loading...", ready: "",
+        appName: "KulWave", loading: "Loading...", ready: "",
         navHome: "Home", navSecurity: "Security & Privacy", navSupport: "Support Developer", logout: "Sign Out",
         changePassTab: "Change Password", deleteAccTab: "Delete Account", oldPass: "Enter Password", newPass: "New Password",
         updatePassBtn: "Update Password", passReady: "", passUpdated: "Password updated successfully.",
@@ -670,31 +718,6 @@
         supportTitle: "Support Developer", supportSub: "Transfer to this MasterCard to support development",
         cardHolderLabel: "Recipient: Ahmed | Kul", copyNumber: "Copy Number", copied: "Card number copied.",
         credit: "© All rights reserved — Ahmed | Kul"
-      },
-      ku: {
-        appName: "گوێ بگرە", loading: "خەریکە بار دەبێت...", ready: "",
-        navHome: "سەرەکی", navSecurity: "ئاسایش و تایبەتمەندی", navSupport: "پشتیوانی گەشەپێدەر", logout: "چوونەدەرەوە",
-        changePassTab: "گۆڕینی وشەی نهێنی", deleteAccTab: "سڕینەوەی هەژمار", oldPass: "وشەی نهێنی بنووسە", newPass: "وشەی نهێنی نوێ",
-        updatePassBtn: "نوێکردنەوەی وشەی نهێنی", passReady: "", passUpdated: "وشەی نهێنی بە سەرکەوتوویی نوێکرایەوە.",
-        passErrOld: "وشەی نهێنی هەڵەیە.", passErrLen: "وشەی نهێنی نوێ دەبێت 6 پیت یان زیاتر بێت.",
-        deleteConfirmMsg: "بەڕاستی دەتەوێت هەژمارەکەت بۆ هەمیشە بسڕیتەوە؟", yes: "بەڵێ", no: "نەخێر", deleteNeedPass: "وشەی نهێنی دروست بنووسە بۆ دڵنیابوونەوە لە سڕینەوە.",
-        authTitle: "چوونەژوورەوە", signupTitle: "هەژماری نوێ", authSub: "بەستراوەتەوە بە Firebase — لیستی گۆرانییەکان هاوکات دەبێت، دەنگ و وێنەکان لەسەر ئامێرەکەت دەمێننەوە",
-        login: "چوونەژوورەوە", signup: "هەژماری نوێ", email: "ئیمەیڵ", pass: "وشەی نهێنی",
-        invalidCreds: "ئیمەیڵ یان وشەی نهێنی هەڵەیە", emailExists: "ئەم هەژمارە پێشتر تۆمار کراوە",
-        none: "هیچ گۆرانییەک هەڵنەبژێردراوە", pickFile: "هەڵبژاردن لە فایلەکان", listTitle: "لیستی لێدان", empty: "لیستەکە بەتاڵە.",
-        searchPlaceholder: "بگەڕێ بە ناوی گۆرانی...", noSearchResults: "هیچ گۆرانییەک نەدۆزرایەوە.",
-        play: "لێدان", del: "سڕینەوە", edit: "دەستکاری",
-        localTag: "ناوخۆیی (ئامادەیە بۆ لێدان)", cloudOnlyTag: "لە هەژمارەکەتە — فایل لە ئامێرەکەت هەڵبژێرە بۆ لێدان",
-        needLocalFile: "فایلی ئەم گۆرانییە لەم ئامێرەدا نییە. هەڵبژاردن لە فایلەکان دابگرە.",
-        needCreds: "دڵنیابە لە ئیمەیڵ و وشەی نهێنی (6+ پیت).",
-        addedSaved: "گۆرانییەکە لە هەژمار و ئامێرەکەتدا پاشەکەوت کرا.",
-        uploadNameTitle: "زیادکردنی گۆرانی", addTrack: "زیادکردن",
-        renameTitle: "دەستکاریکردنی گۆرانی", songNameLabel: "ناوی گۆرانی", songCoverLabel: "بەرگی گۆرانی",
-        cancel: "هەڵوەشاندنەوە", save: "پاشەکەوتکردن", close: "داخستن",
-        pickCover: "هەڵبژاردنی وێنە", changeCover: "گۆڕینی وێنە", removeCover: "لابردنی وێنە",
-        supportTitle: "پشتیوانی گەشەپێدەر", supportSub: "بۆ پشتیوانی پەرەپێدانی ماڵپەڕ بنێرە بۆ ماستەرکارد",
-        cardHolderLabel: "وەرگر: احمد | Kul", copyNumber: "کۆپیکردنی ژمارە", copied: "ژمارەی کارت کۆپی کرا.",
-        credit: "© هەموو مافێک پارێزراوە — احمد | Kul"
       }
     };
 
@@ -708,7 +731,9 @@
     let audioCtx = null, lastTapSoundAt = 0, sessionToken = 0;
 
     const $ = (id) => document.getElementById(id);
-    const audio = $("audio"), seek = $("seek"), dropdown = $("dropdown"), menuBtn = $("menu-btn"), langMenu = $("lang-menu"), langBtn = $("lang-btn");
+    const audio = $("audio"), seek = $("seek"), dropdown = $("dropdown"), menuBtn = $("menu-btn");
+    const langMenu = $("lang-menu"), langBtn = $("lang-btn");
+    const splashLangMenu = $("splash-lang-menu"), splashLangBtn = $("splash-lang-btn");
 
     const NOTE_SVG = `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
     const IMG_PLACEHOLDER_SVG = `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
@@ -756,6 +781,11 @@
       langMenu.classList.toggle("hidden", !open);
       langBtn.classList.toggle("open", open);
       langBtn.setAttribute("aria-expanded", String(open));
+    }
+    function setSplashLangMenuOpen(open) {
+      splashLangMenu.classList.toggle("hidden", !open);
+      splashLangBtn.classList.toggle("open", open);
+      splashLangBtn.setAttribute("aria-expanded", String(open));
     }
 
     function syncArtState() {
@@ -852,60 +882,91 @@
         if (tr.coverUrl) URL.revokeObjectURL(tr.coverUrl);
       }
     }
-    function setMsg(el, text, kind="", key=null) { if (el.id === "app-msg" && key) { lastStatusKey = key; lastStatusKind = kind; } el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }
+    function setMsg(el, text, kind="", key=null) { if (!el) return; if (el.id === "app-msg" && key) { lastStatusKey = key; lastStatusKind = kind; } el.textContent = text; el.className = "msg" + (kind ? " " + kind : ""); }
 
     function applyLang() {
-      const t = dict[lang];
-      const isRtl = lang === "ar" || lang === "ku";
-      document.documentElement.lang = lang; document.documentElement.dir = isRtl ? "rtl" : "ltr";
+      const t = dict[lang] || dict.ar;
+      const isRtl = lang === "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isRtl ? "rtl" : "ltr";
       document.title = t.appName;
-      $("lang-label").textContent = LANG_LABELS[lang];
-      langMenu.querySelectorAll("button[data-lang]").forEach(btn => {
+
+      if ($("lang-label")) $("lang-label").textContent = LANG_LABELS[lang];
+      if ($("splash-lang-label")) $("splash-lang-label").textContent = LANG_LABELS[lang];
+
+      document.querySelectorAll("[data-lang]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.lang === lang);
       });
-      $("search-input").placeholder = t.searchPlaceholder;
-      document.querySelectorAll("[data-i]").forEach(el => { if (t[el.dataset.i] !== undefined) el.textContent = t[el.dataset.i]; });
-      $("auth-box").querySelector("h1").textContent = mode === "login" ? t.authTitle : t.signupTitle;
+
+      if ($("search-input")) $("search-input").placeholder = t.searchPlaceholder;
+
+      document.querySelectorAll("[data-i]").forEach(el => {
+        const key = el.dataset.i;
+        if (key && Object.prototype.hasOwnProperty.call(t, key)) {
+          el.textContent = t[key];
+        }
+      });
+
+      const authH1 = $("auth-box")?.querySelector("h1");
+      if (authH1) authH1.textContent = mode === "login" ? t.authTitle : t.signupTitle;
+
       setMsg($("auth-msg"), lastAuthErrText, lastAuthErrText ? "err" : "");
       if (lastStatusKey && t[lastStatusKey]) setMsg($("app-msg"), t[lastStatusKey], lastStatusKind, lastStatusKey);
       else setMsg($("app-msg"), "");
+
       if (curIdx >= 0 && tracks[curIdx]) syncNowPlayingTitle(tracks[curIdx]);
       renderList();
     }
 
+    function selectLanguage(nextLang) {
+      if (!dict[nextLang]) return;
+      lang = nextLang;
+      try { localStorage.setItem("mo_lang", lang); } catch (_) {}
+      setLangMenuOpen(false);
+      setSplashLangMenuOpen(false);
+      applyLang();
+    }
+
     function showView(v) { setDropdownOpen(false); $("view-home").classList.toggle("hidden", v !== "home"); $("view-security").classList.toggle("hidden", v !== "security"); }
-    langBtn.onpointerdown = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      playClickSound();
-      setDropdownOpen(false);
-      setLangMenuOpen(langMenu.classList.contains("hidden"));
-    };
-    langBtn.onclick = (e) => e.preventDefault();
-    langMenu.querySelectorAll("button[data-lang]").forEach(btn => {
-      btn.onpointerdown = (e) => {
-        e.preventDefault();
+
+    function bindLangMenuEvents(btnEl, menuEl) {
+      if (!btnEl || !menuEl) return;
+      btnEl.addEventListener("pointerdown", () => playClickSound(), { passive: true });
+      btnEl.addEventListener("click", (e) => {
         e.stopPropagation();
         playClickSound();
-        lang = btn.dataset.lang;
-        localStorage.setItem("mo_lang", lang);
-        setLangMenuOpen(false);
-        applyLang();
-      };
-    });
-    menuBtn.onpointerdown = (e) => {
-      e.preventDefault();
+        setDropdownOpen(false);
+        const willOpen = menuEl.classList.contains("hidden");
+        setLangMenuOpen(menuEl === langMenu ? willOpen : false);
+        setSplashLangMenuOpen(menuEl === splashLangMenu ? willOpen : false);
+      });
+      menuEl.addEventListener("pointerdown", () => playClickSound(), { passive: true });
+      menuEl.addEventListener("click", (e) => {
+        const item = e.target.closest("button[data-lang]");
+        if (!item) return;
+        e.stopPropagation();
+        playClickSound();
+        selectLanguage(item.dataset.lang);
+      });
+    }
+
+    bindLangMenuEvents(langBtn, langMenu);
+    bindLangMenuEvents(splashLangBtn, splashLangMenu);
+
+    menuBtn.addEventListener("pointerdown", () => playClickSound(), { passive: true });
+    menuBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       playClickSound();
       setLangMenuOpen(false);
+      setSplashLangMenuOpen(false);
       setDropdownOpen(dropdown.classList.contains("hidden"));
-    };
-    menuBtn.onclick = (e) => e.preventDefault();
-    document.addEventListener("pointerdown", (e) => {
-      if (!dropdown.contains(e.target) && e.target !== menuBtn) setDropdownOpen(false);
-      if (!langMenu.contains(e.target) && e.target !== langBtn) setLangMenuOpen(false);
-    }, { passive: true });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setDropdownOpen(false); setLangMenuOpen(false); } });
+    });
+    document.addEventListener("click", (e) => {
+      if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) setDropdownOpen(false);
+      if (!langMenu.contains(e.target) && !langBtn.contains(e.target)) setLangMenuOpen(false);
+      if (!splashLangMenu.contains(e.target) && !splashLangBtn.contains(e.target)) setSplashLangMenuOpen(false);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setDropdownOpen(false); setLangMenuOpen(false); setSplashLangMenuOpen(false); } });
     $("nav-home").onclick = () => showView("home");
     $("nav-security").onclick = () => { $("sec-pass-panel").classList.add("hidden"); showView("security"); };
     $("nav-support").onclick = () => { setDropdownOpen(false); openModal("support-modal"); };
@@ -1126,7 +1187,9 @@
     };
 
     function renderList() {
-      const t = dict[lang], box = $("list"); box.innerHTML = "";
+      const t = dict[lang] || dict.ar, box = $("list");
+      if (!box) return;
+      box.innerHTML = "";
       if (!tracks.length) { box.innerHTML = `<div class="muted" style="padding:18px 0; text-align:center;">${t.empty}</div>`; return; }
 
       const filtered = tracks
@@ -1261,6 +1324,7 @@
         $("search-input").value = "";
         setDropdownOpen(false);
         setLangMenuOpen(false);
+        setSplashLangMenuOpen(false);
         $("auth-box").classList.remove("hidden"); $("app-box").classList.add("hidden"); menuBtn.classList.add("hidden");
         renderList();
       }
