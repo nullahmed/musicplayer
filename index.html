@@ -93,19 +93,20 @@
     }
     .splash-lang-wrap {
       position: relative; z-index: 1002;
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      display: flex; flex-direction: column; align-items: center;
       margin-top: 2px;
     }
     .splash-lang-menu {
-      position: relative;
+      position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%);
       background: #141822; border: 1px solid rgba(203, 213, 225, 0.28);
-      will-change: transform, opacity;
-      animation: menuPop 0.12s ease-out both;
+      z-index: 1005; will-change: transform, opacity;
+      animation: splashMenuPop 0.12s ease-out both;
     }
     .splash-lang-menu button {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      width: 100%; display: flex; justify-content: flex-start; align-items: center;
       border: 0; background: transparent;
       color: var(--text); font-family: inherit; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
     }
     .splash-lang-menu button:hover { background: rgba(148, 163, 184, 0.14); }
     .splash-lang-menu button.active { color: #f8fafc; background: rgba(148, 163, 184, 0.22); }
@@ -114,6 +115,7 @@
     @keyframes splashBlink { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.15); } }
     @keyframes playPulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(148, 163, 184, 0.08); } 50% { box-shadow: 0 0 0 12px rgba(148, 163, 184, 0.02); } }
     @keyframes menuPop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes splashMenuPop { from { opacity: 0; transform: translate(-50%, -4px); } to { opacity: 1; transform: translate(-50%, 0); } }
     @keyframes eqBounce { 0%, 100% { height: 5px; } 50% { height: 18px; } }
     @keyframes scanY { 0% { top: 0; opacity: 0; } 50% { opacity: 0.9; } 100% { top: 100%; opacity: 0; } }
 
@@ -142,60 +144,63 @@
     .top-actions { display: flex; align-items: center; gap: 8px; position: relative; }
     .pill {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
-      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+      border-radius: 999px; padding: 0 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
+      height: 28px; line-height: 1; white-space: nowrap;
       transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
     }
     .pill:active { transform: scale(0.95); }
     .pill.open { border-color: var(--accent-2); background: rgba(148, 163, 184, 0.18); }
     .lang-menu {
-      position: absolute; inset-inline-start: 0;
+      position: absolute; top: 33px; inset-inline-start: 0;
       background: #141822; border: 1px solid rgba(203, 213, 225, 0.28);
       z-index: 420; will-change: transform, opacity;
       animation: menuPop 0.12s ease-out both;
     }
     .lang-menu button {
-      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      width: 100%; display: flex; justify-content: flex-start; align-items: center;
       border: 0; background: transparent;
       color: var(--text); font-family: inherit; font-weight: 700; cursor: pointer;
+      white-space: nowrap;
     }
     .lang-menu button:hover { background: rgba(148, 163, 184, 0.14); }
     .lang-menu button.active { color: #f8fafc; background: rgba(148, 163, 184, 0.22); }
 
     .lang-menu,
     .splash-lang-menu {
-      width: 126px;
-      border-radius: 13px;
-      padding: 3px;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
+      width: fit-content;
+      min-width: 82px;
+      border-radius: 10px;
+      padding: 2px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
     }
-    .lang-menu { top: 40px; }
     .lang-menu button,
     .splash-lang-menu button {
-      padding: 6px 9px;
-      border-radius: 9px;
-      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      line-height: 1.2;
     }
 
     .menu-btn {
-      width: 36px; height: 36px; border-radius: 999px;
+      width: 32px; height: 32px; border-radius: 999px;
       background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
-      font-size: 18px; font-weight: 800; display: grid; place-items: center; cursor: pointer;
+      font-size: 16px; font-weight: 800; display: grid; place-items: center; cursor: pointer;
       transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
     }
     .menu-btn:active { transform: scale(0.95); }
     .menu-btn.open { border-color: var(--accent-2); background: rgba(148, 163, 184, 0.18); }
     .dropdown {
-      position: absolute; top: 50px; inset-inline-end: 0; width: 230px;
+      position: absolute; top: 46px; inset-inline-end: 0; width: 220px;
       background: #141822; border: 1px solid rgba(203, 213, 225, 0.28);
-      border-radius: 18px; padding: 6px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      border-radius: 16px; padding: 6px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
       z-index: 400; will-change: transform, opacity;
       animation: menuPop 0.12s ease-out both;
     }
     .dropdown button {
-      width: 100%; display: flex; align-items: center; gap: 8px; padding: 11px 12px;
-      border: 0; border-radius: 12px; background: transparent; color: var(--text);
-      font-family: inherit; font-size: 14px; font-weight: 600; text-align: start; cursor: pointer;
+      width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      border: 0; border-radius: 11px; background: transparent; color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 600; text-align: start; cursor: pointer;
     }
     .dropdown button:hover { background: rgba(148, 163, 184, 0.14); }
     .dropdown .sep { height: 1px; background: var(--line); margin: 4px 6px; }
@@ -923,7 +928,7 @@
     function playClickSound() {
       try {
         const nowMs = performance.now();
-        if (nowMs - lastTapSoundAt < 45) return;
+        if (nowMs - lastTapSoundAt < 120) return;
         lastTapSoundAt = nowMs;
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
@@ -1033,7 +1038,6 @@
 
     function bindLangMenuEvents(btnEl, menuEl) {
       if (!btnEl || !menuEl) return;
-      btnEl.addEventListener("pointerdown", () => playClickSound(), { passive: true });
       btnEl.addEventListener("click", (e) => {
         e.stopPropagation();
         playClickSound();
@@ -1042,7 +1046,6 @@
         setLangMenuOpen(menuEl === langMenu ? willOpen : false);
         setSplashLangMenuOpen(menuEl === splashLangMenu ? willOpen : false);
       });
-      menuEl.addEventListener("pointerdown", () => playClickSound(), { passive: true });
       menuEl.addEventListener("click", (e) => {
         const item = e.target.closest("button[data-lang]");
         if (!item) return;
