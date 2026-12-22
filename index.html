@@ -112,6 +112,123 @@
       background: var(--card);
       border: 1px solid var(--line);
     }
+
+    /* MAINTENANCE SCREEN */
+    .maintenance-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(99, 102, 241, 0.2), transparent 55%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .maint-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 34px 24px 26px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: cardRise 0.45s var(--ease-press) both;
+      position: relative;
+    }
+    .maint-lang {
+      position: absolute;
+      top: 16px;
+      inset-inline-end: 16px;
+    }
+    .maint-icon {
+      width: 78px;
+      height: 78px;
+      border-radius: 24px;
+      margin: 8px auto 18px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      display: grid;
+      place-items: center;
+      animation: playPulse 2.4s ease-in-out infinite;
+    }
+    .maint-icon svg {
+      width: 38px;
+      height: 38px;
+      fill: var(--accent-2);
+      animation: slowSpin 9s linear infinite;
+    }
+    .maint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .maint-badge i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      animation: splashBlink 1.2s ease-in-out infinite;
+    }
+    .maint-title {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .maint-desc {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+    .maint-progress {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .maint-progress-bar {
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+      animation: maintSlide 2.1s ease-in-out infinite;
+    }
+    .maint-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+    }
+    .maint-credit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes maintSlide {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(260%); }
+    }
     @keyframes splashLoad { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
     @keyframes splashBlink {
       0%, 100% { opacity: 0.25; transform: scale(0.85); }
@@ -355,6 +472,7 @@
   </style>
 </head>
 <body>
+  <!-- SPLASH SCREEN -->
   <div id="splash" class="splash" role="status" aria-live="polite">
     <div class="splash-logo">
       <svg viewBox="0 0 24 24">
@@ -368,6 +486,24 @@
     </div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
     <div id="splash-timer" class="splash-timer">5s</div>
+  </div>
+
+  <!-- MAINTENANCE SCREEN -->
+  <div id="maintenance-screen" class="maintenance-screen hidden" role="alert" aria-live="polite">
+    <div class="maint-card">
+      <button id="maint-lang-btn" class="pill maint-lang" type="button">EN</button>
+      <div class="maint-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M19.14,12.94a7.43,7.43,0,0,0,.05-.94,7.43,7.43,0,0,0-.05-.94l2.11-1.65a.5.5,0,0,0,.12-.64l-2-3.46a.5.5,0,0,0-.6-.22l-2.49,1a7.28,7.28,0,0,0-1.63-.94l-.38-2.65A.49.49,0,0,0,13.78,2H9.78a.49.49,0,0,0-.49.42L8.91,5.07a7.28,7.28,0,0,0-1.63.94l-2.49-1a.5.5,0,0,0-.6.22l-2,3.46a.5.5,0,0,0,.12.64L4.42,11.06a7.43,7.43,0,0,0-.05.94,7.43,7.43,0,0,0,.05.94L2.31,14.59a.5.5,0,0,0-.12.64l2,3.46a.5.5,0,0,0,.6.22l2.49-1a7.28,7.28,0,0,0,1.63.94l.38,2.65a.49.49,0,0,0,.49.42h4a.49.49,0,0,0,.49-.42l.38-2.65a7.28,7.28,0,0,0,1.63-.94l2.49,1a.5.5,0,0,0,.6-.22l2-3.46a.5.5,0,0,0-.12-.64ZM11.78,15.5A3.5,3.5,0,1,1,15.28,12,3.5,3.5,0,0,1,11.78,15.5Z"/>
+        </svg>
+      </div>
+      <div class="maint-badge"><i></i><span data-i="maintBadge">قيد الصيانة</span></div>
+      <h1 class="maint-title" data-i="maintTitle">الموقع تحت الصيانة والتطوير</h1>
+      <p class="maint-desc" data-i="maintDesc">نعمل حالياً على تحديث كبير وتطوير شامل لتحسين الأداء وإضافة مميزات جديدة كلياً. قد يستغرق الأمر بعض الوقت، شكراً لصبركم وتفهمكم!</p>
+      <div class="maint-progress"><div class="maint-progress-bar"></div></div>
+      <div class="maint-note" data-i="maintNote">لا تقلق — جميع بياناتك وقوائمك محفوظة بأمان تام.</div>
+      <div class="maint-credit" data-i="credit">© جميع الحقوق محفوظة — احمد | Kul</div>
+    </div>
   </div>
 
   <div class="wrap">
@@ -519,6 +655,9 @@
   </div>
 
   <script type="module">
+    // لتفعيل وضع الصيانة اجعلها true، ولإيقافه وإرجاع الموقع للعمل اجعلها false
+    const MAINTENANCE_MODE = true;
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import {
@@ -588,6 +727,10 @@
     const dict = {
       ar: {
         appName: "مشغل الموسيقى", loading: "جاري التحميل...", toggle: "EN", ready: "",
+        maintBadge: "قيد الصيانة",
+        maintTitle: "الموقع تحت الصيانة والتطوير",
+        maintDesc: "نعمل حالياً على تحديث كبير وتطوير شامل لتحسين الأداء وإضافة مميزات جديدة كلياً. قد يستغرق الأمر بعض الوقت، شكراً لصبركم وتفهمكم!",
+        maintNote: "لا تقلق — جميع بياناتك وقوائمك محفوظة بأمان تام.",
         navHome: "الصفحة الرئيسية", navSecurity: "الأمان والخصوصية", navSupport: "دعم المطور", logout: "تسجيل الخروج",
         changePassTab: "تغيير كلمة المرور", deleteAccTab: "حذف الحساب", oldPass: "ادخل كلمة المرور", newPass: "كلمة المرور الجديدة",
         updatePassBtn: "تحديث كلمة المرور", passReady: "", passUpdated: "تم تحديث كلمة المرور بنجاح.",
@@ -610,6 +753,10 @@
       },
       en: {
         appName: "Music Player", loading: "Loading...", toggle: "AR", ready: "",
+        maintBadge: "Under Maintenance",
+        maintTitle: "Site Under Maintenance & Upgrade",
+        maintDesc: "We are currently working on a major update to boost performance and bring brand-new features. This may take some time — thank you for your patience!",
+        maintNote: "Don't worry — all your data and playlists are safely preserved.",
         navHome: "Home", navSecurity: "Security & Privacy", navSupport: "Support Developer", logout: "Sign Out",
         changePassTab: "Change Password", deleteAccTab: "Delete Account", oldPass: "Enter Password", newPass: "New Password",
         updatePassBtn: "Update Password", passReady: "", passUpdated: "Password updated successfully.",
@@ -733,7 +880,9 @@
     function applyLang() {
       const t = dict[lang];
       document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      document.title = t.appName; $("lang-btn").textContent = t.toggle;
+      document.title = t.appName;
+      $("lang-btn").textContent = t.toggle;
+      if ($("maint-lang-btn")) $("maint-lang-btn").textContent = t.toggle;
       document.querySelectorAll("[data-i]").forEach(el => { if (t[el.dataset.i] !== undefined) el.textContent = t[el.dataset.i]; });
       $("auth-box").querySelector("h1").textContent = mode === "login" ? t.authTitle : t.signupTitle;
       setMsg($("auth-msg"), lastAuthErrText, lastAuthErrText ? "err" : "");
@@ -790,7 +939,10 @@
       }
     };
 
-    $("lang-btn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("mo_lang", lang); applyLang(); };
+    const toggleLang = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("mo_lang", lang); applyLang(); };
+    $("lang-btn").onclick = toggleLang;
+    if ($("maint-lang-btn")) $("maint-lang-btn").onclick = toggleLang;
+
     $("tab-login").onclick = () => { mode = "login"; $("tab-login").classList.add("active"); $("tab-signup").classList.remove("active"); lastAuthErrText = ""; applyLang(); };
     $("tab-signup").onclick = () => { mode = "signup"; $("tab-signup").classList.add("active"); $("tab-login").classList.remove("active"); lastAuthErrText = ""; applyLang(); };
 
@@ -897,7 +1049,7 @@
 
     [
       "menu-btn", "nav-home", "nav-security", "nav-support", "nav-logout",
-      "lang-btn", "tab-login", "tab-signup", "auth-submit",
+      "lang-btn", "maint-lang-btn", "tab-login", "tab-signup", "auth-submit",
       "btn-play", "btn-prev", "btn-next", "btn-repeat", "btn-shuffle",
       "sec-tab-pass", "btn-change-pass", "sec-tab-delete",
       "delete-no-btn", "delete-yes-btn", "support-close",
@@ -948,6 +1100,7 @@
     }
 
     onAuthStateChanged(auth, (user) => {
+      if (MAINTENANCE_MODE) return;
       if (user) {
         enterSession(user);
       } else {
@@ -961,6 +1114,9 @@
     });
 
     applyLang();
+    if (MAINTENANCE_MODE) {
+      $("maintenance-screen").classList.remove("hidden");
+    }
     initSplash();
   </script>
 </body>
